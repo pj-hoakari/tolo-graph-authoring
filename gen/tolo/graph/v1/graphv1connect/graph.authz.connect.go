@@ -16,6 +16,7 @@ var GraphAuthoringServicePolicies = authz.Policies{
 	GraphAuthoringServiceSaveGuideMapLayoutProcedure:  {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
 	GraphAuthoringServiceGetGraphProcedure:            {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
 	GraphAuthoringServicePublishRevisionProcedure:     {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceGetPublishedGraphProcedure:   {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
 }
 
 // GraphSupplyServicePolicies is the effective policy of every procedure of tolo.graph.v1.GraphSupplyService.

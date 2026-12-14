@@ -77,18 +77,30 @@ type Edge struct {
 	Label        *string       `json:"label"`
 }
 
+type GateDesignation struct {
+	NodeID string `json:"node_id"`
+}
+
 type GraphDocument struct {
 	Nodes  []Node
 	Groups []Group
 	Edges  []Edge
+	Gates  []GateDesignation
 }
 
 func (d GraphDocument) canonical() GraphDocument {
-	return GraphDocument{
+	canonical := GraphDocument{
 		Nodes:  sortedByID(d.Nodes, func(node Node) string { return node.ID }),
 		Groups: sortedByID(d.Groups, func(group Group) string { return group.ID }),
 		Edges:  sortedByID(d.Edges, func(edge Edge) string { return edge.ID }),
+		Gates:  nil,
 	}
+
+	if len(d.Gates) > 0 {
+		canonical.Gates = sortedByID(d.Gates, func(gate GateDesignation) string { return gate.NodeID })
+	}
+
+	return canonical
 }
 
 func sortedByID[T any](elements []T, id func(T) string) []T {
@@ -272,6 +284,26 @@ func (d GraphDocument) validate() error {
 		}
 	}
 
+	gates := make(map[string]bool, len(d.Gates))
+	for _, gate := range d.Gates {
+		if gates[gate.NodeID] {
+			violations.add(ViolationKindDuplicateGate, ElementKindGate, gate.NodeID, nil, "node %q is designated as a gate more than once", gate.NodeID)
+
+			continue
+		}
+
+		gates[gate.NodeID] = true
+
+		node, ok := nodes[gate.NodeID]
+
+		switch {
+		case !ok:
+			violations.add(ViolationKindMissingGateNode, ElementKindGate, gate.NodeID, nil, "gate refers to missing node %q", gate.NodeID)
+		case node.Type == NodeTypeExternal:
+			violations.add(ViolationKindExternalNodeAsGate, ElementKindGate, gate.NodeID, nil, "external node %q is designated as a gate", gate.NodeID)
+		}
+	}
+
 	if len(violations) > 0 {
 		return violations
 	}
@@ -315,6 +347,9 @@ const (
 	ViolationKindPointWithoutLabel
 	ViolationKindTooManyPoints
 	ViolationKindTooManyRoutes
+	ViolationKindMissingGateNode
+	ViolationKindExternalNodeAsGate
+	ViolationKindDuplicateGate
 )
 
 type ElementKind int
@@ -324,6 +359,7 @@ const (
 	ElementKindNode
 	ElementKindGroup
 	ElementKindEdge
+	ElementKindGate
 )
 
 type GraphViolation struct {

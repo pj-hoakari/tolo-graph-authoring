@@ -62,6 +62,13 @@ service GraphAuthoringService {
       token_uses: "event_access"
     };
   }
+  rpc GetPublishedGraph(GetPublishedGraphRequest) returns (GetPublishedGraphResponse) {
+    option (authz.v1.auth_policy) = {
+      level: AUTH_LEVEL_AUTHENTICATED
+      required_scopes: "events.read"
+      token_uses: "event_access"
+    };
+  }
 }
 
 service GraphSupplyService {
@@ -84,6 +91,11 @@ message GraphDocument {
   repeated GraphNode nodes = 1;
   repeated NodeGroup groups = 2;
   repeated GraphEdge edges = 3;
+  repeated GateDesignation gates = 4;
+}
+
+message GateDesignation {
+  string node_id = 1;
 }
 
 message GraphNode {
@@ -174,6 +186,9 @@ enum ViolationKind {
   VIOLATION_KIND_POINT_WITHOUT_LABEL = 22;
   VIOLATION_KIND_TOO_MANY_POINTS = 23;
   VIOLATION_KIND_TOO_MANY_ROUTES = 24;
+  VIOLATION_KIND_MISSING_GATE_NODE = 25;
+  VIOLATION_KIND_EXTERNAL_NODE_AS_GATE = 26;
+  VIOLATION_KIND_DUPLICATE_GATE = 27;
 }
 
 enum ElementKind {
@@ -181,6 +196,7 @@ enum ElementKind {
   ELEMENT_KIND_NODE = 1;
   ELEMENT_KIND_GROUP = 2;
   ELEMENT_KIND_EDGE = 3;
+  ELEMENT_KIND_GATE = 4;
 }
 
 message ObservationPointMapping {
@@ -255,6 +271,15 @@ message GetGraphResponse {
   repeated ObservationPointMapping observation_point_mappings = 3;
   repeated QrLocation qr_locations = 4;
   GuideMapLayout guide_map_layout = 5;
+}
+
+message GetPublishedGraphRequest {
+  string event_id = 1;
+}
+
+message GetPublishedGraphResponse {
+  string revision_id = 1;
+  GraphDocument document = 2;
 }
 
 message GuideMapLayout {

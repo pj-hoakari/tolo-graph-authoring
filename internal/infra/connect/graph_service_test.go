@@ -63,6 +63,10 @@ func (nopGraphRepository) FindCurrentRevision(context.Context, string) (domain.P
 	return domain.PublishedRevision{}, repository.ErrGraphNotFound
 }
 
+func (nopGraphRepository) FindLayout(context.Context, domain.GraphRef) (domain.GraphLayout, error) {
+	return domain.GraphLayout{}, repository.ErrGraphNotFound
+}
+
 func (nopGraphRepository) SaveObservationPointMapping(context.Context, domain.GraphRef, domain.ObservationPointMapping) error {
 	return nil
 }
@@ -216,6 +220,54 @@ func TestSaveGraph(t *testing.T) {
 			t.Errorf("SaveGraph() error detail = %v, want %v", got, want)
 		}
 	})
+
+	t.Run("reports gate designations that the document cannot hold", func(t *testing.T) {
+		t.Parallel()
+
+		req := &graphv1.SaveGraphRequest{
+			EventId: "fedcba9876543210",
+			Document: &graphv1.GraphDocument{
+				Nodes: []*graphv1.GraphNode{
+					{NodeId: "n1", NodeType: graphv1.NodeType_NODE_TYPE_GOAL},
+					{NodeId: "n2", NodeType: graphv1.NodeType_NODE_TYPE_GOAL},
+					{NodeId: "outside", NodeType: graphv1.NodeType_NODE_TYPE_EXTERNAL},
+				},
+				Edges: []*graphv1.GraphEdge{
+					{EdgeId: "e1", SourceNodeId: "n1", TargetNodeId: "n2", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS},
+					{EdgeId: "in", SourceNodeId: "outside", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_ONE_WAY},
+				},
+				Gates: []*graphv1.GateDesignation{{NodeId: "n1"}, {NodeId: "n1"}, {NodeId: "outside"}, {NodeId: "missing"}},
+			},
+		}
+		ctx, info := connectrpc.NewClientContext(context.Background())
+		info.RequestHeader().Set("Authorization", authorization)
+
+		_, err := client.SaveGraph(ctx, req)
+		if got, want := connectrpc.CodeOf(err), connectrpc.CodeInvalidArgument; got != want {
+			t.Fatalf("SaveGraph() error code = %v, want %v", got, want)
+		}
+
+		var connectErr *connectrpc.Error
+		if !errors.As(err, &connectErr) || len(connectErr.Details()) != 1 {
+			t.Fatalf("SaveGraph() error = %v, want one error detail", err)
+		}
+
+		got, detailErr := connectproto.UnmarshalErrorDetail(connectErr.Details()[0])
+		if detailErr != nil {
+			t.Fatalf("UnmarshalErrorDetail() error = %v", detailErr)
+		}
+
+		gate := graphv1.ElementKind_ELEMENT_KIND_GATE
+
+		want := &graphv1.GraphViolations{Violations: []*graphv1.GraphViolation{
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GATE, ElementKind: gate, ElementId: "n1"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE, ElementKind: gate, ElementId: "outside"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE, ElementKind: gate, ElementId: "missing"},
+		}}
+		if !proto.Equal(got, want) {
+			t.Errorf("SaveGraph() error detail = %v, want %v", got, want)
+		}
+	})
 }
 
 func TestGraphDocumentFromProtoKeepsExternalNodesAndNestedGroups(t *testing.T) {
@@ -232,6 +284,7 @@ func TestGraphDocumentFromProtoKeepsExternalNodesAndNestedGroups(t *testing.T) {
 			{GroupId: "floor", MinWidth: size(300), MinHeight: size(200)},
 			{GroupId: "hall", ParentGroupId: "floor"},
 		},
+		Gates: []*graphv1.GateDesignation{{NodeId: "gate"}},
 	})
 
 	want := &domain.GraphDocument{
@@ -244,6 +297,7 @@ func TestGraphDocumentFromProtoKeepsExternalNodesAndNestedGroups(t *testing.T) {
 			{ID: "hall", ParentGroupID: "floor"},
 		},
 		Edges: []domain.Edge{},
+		Gates: []domain.GateDesignation{{NodeID: "gate"}},
 	}
 
 	if !reflect.DeepEqual(got, want) {
@@ -555,6 +609,7 @@ func TestGetGraphRestoresTheSavedDocument(t *testing.T) {
 			Nodes:  []*graphv1.GraphNode{outside, hall, gate},
 			Groups: []*graphv1.NodeGroup{outer, inner},
 			Edges:  []*graphv1.GraphEdge{toHall, fromOutside},
+			Gates:  []*graphv1.GateDesignation{{NodeId: "hall"}, {NodeId: "gate"}},
 		},
 	}
 	ctx, info := connectrpc.NewClientContext(context.Background())
@@ -587,6 +642,7 @@ func TestGetGraphRestoresTheSavedDocument(t *testing.T) {
 			Nodes:  []*graphv1.GraphNode{gate, hall, outside},
 			Groups: []*graphv1.NodeGroup{inner, outer},
 			Edges:  []*graphv1.GraphEdge{fromOutside, toHall},
+			Gates:  []*graphv1.GateDesignation{{NodeId: "gate"}, {NodeId: "hall"}},
 		},
 		ObservationPointMappings: []*graphv1.ObservationPointMapping{{
 			ObservationPointId: "cam-1",
@@ -602,6 +658,99 @@ func TestGetGraphRestoresTheSavedDocument(t *testing.T) {
 	if !proto.Equal(res, want) {
 		t.Errorf("GetGraph() = %v, want %v", res, want)
 	}
+}
+
+type publishedGraphRepository struct {
+	nopGraphRepository
+
+	revision domain.PublishedRevision
+	layout   domain.GraphLayout
+}
+
+func (r publishedGraphRepository) FindCurrentRevision(context.Context, string) (domain.PublishedRevision, error) {
+	return r.revision, nil
+}
+
+func (r publishedGraphRepository) FindLayout(context.Context, domain.GraphRef) (domain.GraphLayout, error) {
+	return r.layout, nil
+}
+
+func TestGetPublishedGraph(t *testing.T) {
+	t.Parallel()
+
+	published := domain.GraphDocument{
+		Nodes: []domain.Node{
+			{ID: "gate", Type: domain.NodeTypeTransitOnly, Labels: map[string]string{"ja": "正門"}},
+			{ID: "hall", Type: domain.NodeTypeGoal, Labels: map[string]string{"ja": "ホール"}},
+		},
+		Edges: []domain.Edge{{ID: "to-hall", SourceNodeID: "gate", TargetNodeID: "hall", Direction: domain.EdgeDirectionBothWays}},
+		Gates: []domain.GateDesignation{{NodeID: "gate"}},
+	}.Parts()
+	current := domain.GraphDocument{
+		Nodes: []domain.Node{
+			{ID: "gate", Type: domain.NodeTypeTransitOnly, Layout: domain.Layout{X: 10, Y: 20}},
+			{ID: "hall", Type: domain.NodeTypeGoal, Layout: domain.Layout{X: 50, Y: 70}},
+		},
+	}.Parts().Layout
+
+	authorization, keys := mintJWT(t, jwtgen.Config{
+		TokenUse:       internaljwt.TokenUseEventAccess,
+		TenantPublicID: "a1b2c3d4e5f60718",
+		EventPublicID:  "fedcba9876543210",
+		Scope:          "events.read",
+	})
+
+	getPublishedGraph := func(graphs repository.GraphRepository) (*graphv1.GetPublishedGraphResponse, error) {
+		httpServer := httptest.NewServer(newTestHandler(t, keys, application.NewGraphService(graphs, inlineTransactor{}, callerTenantEvents{})))
+		t.Cleanup(httpServer.Close)
+		client := graphv1connect.NewGraphAuthoringServiceClient(connectrpc.NewClient(connecthttp.NewTransport(httpServer.Client(), httpServer.URL)))
+		ctx, info := connectrpc.NewClientContext(context.Background())
+		info.RequestHeader().Set("Authorization", authorization)
+
+		return client.GetPublishedGraph(ctx, &graphv1.GetPublishedGraphRequest{EventId: "fedcba9876543210"})
+	}
+
+	t.Run("serves the current revision with the current layout to a reader of the event", func(t *testing.T) {
+		t.Parallel()
+
+		res, err := getPublishedGraph(publishedGraphRepository{
+			nopGraphRepository: nopGraphRepository{},
+			revision: domain.PublishedRevision{
+				TenantPublicID: "a1b2c3d4e5f60718",
+				EventPublicID:  "fedcba9876543210",
+				RevisionID:     "0123456789abcdef",
+				Kernel:         published.Kernel,
+				Labels:         published.Labels,
+			},
+			layout: current,
+		})
+		if err != nil {
+			t.Fatalf("GetPublishedGraph() error = %v", err)
+		}
+
+		want := &graphv1.GetPublishedGraphResponse{
+			RevisionId: "0123456789abcdef",
+			Document: &graphv1.GraphDocument{
+				Nodes: []*graphv1.GraphNode{
+					{NodeId: "gate", NodeType: graphv1.NodeType_NODE_TYPE_TRANSIT_ONLY, Labels: map[string]string{"ja": "正門"}, Layout: &graphv1.Layout{X: 10, Y: 20}},
+					{NodeId: "hall", NodeType: graphv1.NodeType_NODE_TYPE_GOAL, Labels: map[string]string{"ja": "ホール"}, Layout: &graphv1.Layout{X: 50, Y: 70}},
+				},
+				Edges: []*graphv1.GraphEdge{{EdgeId: "to-hall", SourceNodeId: "gate", TargetNodeId: "hall", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS}},
+				Gates: []*graphv1.GateDesignation{{NodeId: "gate"}},
+			},
+		}
+		if !proto.Equal(res, want) {
+			t.Errorf("GetPublishedGraph() = %v, want %v", res, want)
+		}
+	})
+
+	t.Run("answers an event without a published revision with not found", func(t *testing.T) {
+		t.Parallel()
+
+		if _, err := getPublishedGraph(nopGraphRepository{}); connectrpc.CodeOf(err) != connectrpc.CodeNotFound {
+			t.Errorf("GetPublishedGraph() error = %v, want code %v", err, connectrpc.CodeNotFound)
+		}
+	})
 }
 
 type qrLocationRepository struct {

@@ -130,6 +130,21 @@ func (mr *MockGraphRepositoryMockRecorder) FindDraftRevisionForUpdate(ctx, tenan
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindDraftRevisionForUpdate", reflect.TypeOf((*MockGraphRepository)(nil).FindDraftRevisionForUpdate), ctx, tenantPublicID, eventPublicID)
 }
 
+// FindLayout mocks base method.
+func (m *MockGraphRepository) FindLayout(ctx context.Context, graph domain.GraphRef) (domain.GraphLayout, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindLayout", ctx, graph)
+	ret0, _ := ret[0].(domain.GraphLayout)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// FindLayout indicates an expected call of FindLayout.
+func (mr *MockGraphRepositoryMockRecorder) FindLayout(ctx, graph any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindLayout", reflect.TypeOf((*MockGraphRepository)(nil).FindLayout), ctx, graph)
+}
+
 // FindPlacements mocks base method.
 func (m *MockGraphRepository) FindPlacements(ctx context.Context, graph domain.GraphRef) (domain.Placements, error) {
 	m.ctrl.T.Helper()

@@ -7,8 +7,9 @@ type GraphParts struct {
 }
 
 type GraphKernel struct {
-	Points []Point `json:"points"`
-	Routes []Route `json:"routes"`
+	Points []Point            `json:"points"`
+	Routes []Route            `json:"routes"`
+	Gates  []GateDesignation `json:"gates,omitempty"`
 }
 
 type GraphLabels struct {
@@ -91,7 +92,7 @@ func (d GraphDocument) Parts() GraphParts {
 	}
 
 	parts := GraphParts{
-		Kernel: GraphKernel{Points: []Point{}, Routes: []Route{}},
+		Kernel: GraphKernel{Points: []Point{}, Routes: []Route{}, Gates: d.Gates},
 		Labels: GraphLabels{
 			Points: make(map[string]map[string]string),
 			Groups: make(map[string]map[string]string),
@@ -157,6 +158,7 @@ func (p GraphParts) Document() GraphDocument {
 		Nodes:  make([]Node, 0, len(p.Kernel.Points)+len(p.Layout.Externals)),
 		Groups: make([]Group, 0, len(p.Layout.Groups)),
 		Edges:  make([]Edge, 0, len(p.Kernel.Routes)+len(p.Layout.ExternalEdges)),
+		Gates:  p.Kernel.Gates,
 	}
 
 	for _, point := range p.Kernel.Points {

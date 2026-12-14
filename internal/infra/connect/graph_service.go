@@ -47,12 +47,16 @@ var protoViolationKinds = map[domain.ViolationKind]graphv1.ViolationKind{
 	domain.ViolationKindPointWithoutLabel:        graphv1.ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL,
 	domain.ViolationKindTooManyPoints:            graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS,
 	domain.ViolationKindTooManyRoutes:            graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES,
+	domain.ViolationKindMissingGateNode:          graphv1.ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE,
+	domain.ViolationKindExternalNodeAsGate:       graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE,
+	domain.ViolationKindDuplicateGate:            graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GATE,
 }
 
 var protoElementKinds = map[domain.ElementKind]graphv1.ElementKind{
 	domain.ElementKindNode:  graphv1.ElementKind_ELEMENT_KIND_NODE,
 	domain.ElementKindGroup: graphv1.ElementKind_ELEMENT_KIND_GROUP,
 	domain.ElementKindEdge:  graphv1.ElementKind_ELEMENT_KIND_EDGE,
+	domain.ElementKindGate:  graphv1.ElementKind_ELEMENT_KIND_GATE,
 }
 
 var (
@@ -198,6 +202,17 @@ func (s *GraphService) GetGraph(ctx context.Context, req *graphv1.GetGraphReques
 	}, nil
 }
 
+func (s *GraphService) GetPublishedGraph(
+	ctx context.Context, req *graphv1.GetPublishedGraphRequest,
+) (*graphv1.GetPublishedGraphResponse, error) {
+	published, err := s.graphService.GetPublishedGraph(ctx, application.GetPublishedGraphInput{EventPublicID: req.GetEventId()})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+
+	return &graphv1.GetPublishedGraphResponse{RevisionId: published.RevisionID, Document: graphDocumentToProto(published.Document)}, nil
+}
+
 func graphMetaToProto(meta domain.GraphMeta) *graphv1.GraphMeta {
 	return &graphv1.GraphMeta{
 		EventId:         meta.EventPublicID,
@@ -245,7 +260,12 @@ func graphDocumentFromProto(document *graphv1.GraphDocument) *domain.GraphDocume
 		})
 	}
 
-	return &domain.GraphDocument{Nodes: nodes, Groups: groups, Edges: edges}
+	gates := make([]domain.GateDesignation, 0, len(document.GetGates()))
+	for _, gate := range document.GetGates() {
+		gates = append(gates, domain.GateDesignation{NodeID: gate.GetNodeId()})
+	}
+
+	return &domain.GraphDocument{Nodes: nodes, Groups: groups, Edges: edges, Gates: gates}
 }
 
 func graphDocumentToProto(document domain.GraphDocument) *graphv1.GraphDocument {
@@ -283,7 +303,12 @@ func graphDocumentToProto(document domain.GraphDocument) *graphv1.GraphDocument 
 		})
 	}
 
-	return &graphv1.GraphDocument{Nodes: nodes, Groups: groups, Edges: edges}
+	gates := make([]*graphv1.GateDesignation, 0, len(document.Gates))
+	for _, gate := range document.Gates {
+		gates = append(gates, &graphv1.GateDesignation{NodeId: gate.NodeID})
+	}
+
+	return &graphv1.GraphDocument{Nodes: nodes, Groups: groups, Edges: edges, Gates: gates}
 }
 
 func layoutToProto(layout domain.Layout) *graphv1.Layout {

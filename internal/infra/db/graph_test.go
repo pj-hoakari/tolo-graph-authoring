@@ -637,3 +637,50 @@ func TestPostgresGraphRepositoryFindRevisionServesThePlacementsPublishedWithIt(t
 		t.Errorf("FindRevision() of another event error = %v, want %v", err, repository.ErrRevisionNotFound)
 	}
 }
+
+func TestPostgresGraphRepositoryPublishesGatesWithTheRevision(t *testing.T) {
+	repo := newTestGraphRepository(t)
+
+	gated := richDocument()
+	gated.Gates = []domain.GateDesignation{{NodeID: "n2"}, {NodeID: "n1"}}
+	published := publishGraph(t, repo, saveGraph(t, repo, gated))
+	saveGraph(t, repo, richDocument())
+
+	got, err := repo.FindCurrentRevision(context.Background(), graphEvent)
+	if err != nil {
+		t.Fatalf("FindCurrentRevision() error = %v", err)
+	}
+
+	if want := []domain.GateDesignation{{NodeID: "n1"}, {NodeID: "n2"}}; got.RevisionID != published.RevisionID() || !reflect.DeepEqual(got.Kernel.Gates, want) {
+		t.Errorf("FindCurrentRevision() = revision %q with gates %v, want revision %q with gates %v", got.RevisionID, got.Kernel.Gates, published.RevisionID(), want)
+	}
+}
+
+func TestPostgresGraphRepositoryFindLayoutReadsTheLatestLayoutOfTheOwner(t *testing.T) {
+	repo := newTestGraphRepository(t)
+	ctx := context.Background()
+	owner := domain.GraphRef{TenantPublicID: ownerTenant, EventPublicID: graphEvent}
+
+	if _, err := repo.FindLayout(ctx, owner); !errors.Is(err, repository.ErrGraphNotFound) {
+		t.Errorf("FindLayout() before saving error = %v, want %v", err, repository.ErrGraphNotFound)
+	}
+
+	publishGraph(t, repo, saveGraph(t, repo, richDocument()))
+
+	moved := richDocument()
+	moved.Nodes[0].Layout = domain.Layout{X: 100, Y: 200}
+	saveGraph(t, repo, moved)
+
+	got, err := repo.FindLayout(ctx, owner)
+	if err != nil {
+		t.Fatalf("FindLayout() error = %v", err)
+	}
+
+	if want := moved.Parts().Layout; !reflect.DeepEqual(got, want) {
+		t.Errorf("FindLayout() = %+v, want the latest layout %+v", got, want)
+	}
+
+	if _, err := repo.FindLayout(ctx, domain.GraphRef{TenantPublicID: otherTenant, EventPublicID: graphEvent}); !errors.Is(err, repository.ErrGraphNotFound) {
+		t.Errorf("FindLayout() of another tenant error = %v, want %v", err, repository.ErrGraphNotFound)
+	}
+}

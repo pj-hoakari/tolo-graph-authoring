@@ -25,6 +25,7 @@ type GraphRepository interface {
 	Publish(ctx context.Context, graph domain.GraphRef, placements domain.Placements) error
 	FindCurrentRevision(ctx context.Context, eventPublicID string) (domain.PublishedRevision, error)
 	FindRevision(ctx context.Context, eventPublicID, revisionID string) (domain.PublishedRevision, error)
+	FindLayout(ctx context.Context, graph domain.GraphRef) (domain.GraphLayout, error)
 	SaveObservationPointMapping(ctx context.Context, graph domain.GraphRef, mapping domain.ObservationPointMapping) error
 	FindPlacements(ctx context.Context, graph domain.GraphRef) (domain.Placements, error)
 	AddQrLocation(ctx context.Context, graph domain.GraphRef, location domain.QrLocation) error

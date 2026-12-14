@@ -155,6 +155,9 @@ const (
 	ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL         ViolationKind = 22
 	ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS             ViolationKind = 23
 	ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES             ViolationKind = 24
+	ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE           ViolationKind = 25
+	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE       ViolationKind = 26
+	ViolationKind_VIOLATION_KIND_DUPLICATE_GATE              ViolationKind = 27
 )
 
 // Enum value maps for ViolationKind.
@@ -185,6 +188,9 @@ var (
 		22: "VIOLATION_KIND_POINT_WITHOUT_LABEL",
 		23: "VIOLATION_KIND_TOO_MANY_POINTS",
 		24: "VIOLATION_KIND_TOO_MANY_ROUTES",
+		25: "VIOLATION_KIND_MISSING_GATE_NODE",
+		26: "VIOLATION_KIND_EXTERNAL_NODE_AS_GATE",
+		27: "VIOLATION_KIND_DUPLICATE_GATE",
 	}
 	ViolationKind_value = map[string]int32{
 		"VIOLATION_KIND_UNSPECIFIED":                 0,
@@ -212,6 +218,9 @@ var (
 		"VIOLATION_KIND_POINT_WITHOUT_LABEL":         22,
 		"VIOLATION_KIND_TOO_MANY_POINTS":             23,
 		"VIOLATION_KIND_TOO_MANY_ROUTES":             24,
+		"VIOLATION_KIND_MISSING_GATE_NODE":           25,
+		"VIOLATION_KIND_EXTERNAL_NODE_AS_GATE":       26,
+		"VIOLATION_KIND_DUPLICATE_GATE":              27,
 	}
 )
 
@@ -249,6 +258,7 @@ const (
 	ElementKind_ELEMENT_KIND_NODE        ElementKind = 1
 	ElementKind_ELEMENT_KIND_GROUP       ElementKind = 2
 	ElementKind_ELEMENT_KIND_EDGE        ElementKind = 3
+	ElementKind_ELEMENT_KIND_GATE        ElementKind = 4
 )
 
 // Enum value maps for ElementKind.
@@ -258,12 +268,14 @@ var (
 		1: "ELEMENT_KIND_NODE",
 		2: "ELEMENT_KIND_GROUP",
 		3: "ELEMENT_KIND_EDGE",
+		4: "ELEMENT_KIND_GATE",
 	}
 	ElementKind_value = map[string]int32{
 		"ELEMENT_KIND_UNSPECIFIED": 0,
 		"ELEMENT_KIND_NODE":        1,
 		"ELEMENT_KIND_GROUP":       2,
 		"ELEMENT_KIND_EDGE":        3,
+		"ELEMENT_KIND_GATE":        4,
 	}
 )
 
@@ -515,6 +527,7 @@ type GraphDocument struct {
 	Nodes         []*GraphNode           `protobuf:"bytes,1,rep,name=nodes,proto3" json:"nodes,omitempty"`
 	Groups        []*NodeGroup           `protobuf:"bytes,2,rep,name=groups,proto3" json:"groups,omitempty"`
 	Edges         []*GraphEdge           `protobuf:"bytes,3,rep,name=edges,proto3" json:"edges,omitempty"`
+	Gates         []*GateDesignation     `protobuf:"bytes,4,rep,name=gates,proto3" json:"gates,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -570,6 +583,57 @@ func (x *GraphDocument) GetEdges() []*GraphEdge {
 	return nil
 }
 
+func (x *GraphDocument) GetGates() []*GateDesignation {
+	if x != nil {
+		return x.Gates
+	}
+	return nil
+}
+
+type GateDesignation struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GateDesignation) Reset() {
+	*x = GateDesignation{}
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GateDesignation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GateDesignation) ProtoMessage() {}
+
+func (x *GateDesignation) ProtoReflect() protoreflect.Message {
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GateDesignation.ProtoReflect.Descriptor instead.
+func (*GateDesignation) Descriptor() ([]byte, []int) {
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GateDesignation) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
 type GraphNode struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
@@ -583,7 +647,7 @@ type GraphNode struct {
 
 func (x *GraphNode) Reset() {
 	*x = GraphNode{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[2]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -595,7 +659,7 @@ func (x *GraphNode) String() string {
 func (*GraphNode) ProtoMessage() {}
 
 func (x *GraphNode) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[2]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -608,7 +672,7 @@ func (x *GraphNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphNode.ProtoReflect.Descriptor instead.
 func (*GraphNode) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{2}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GraphNode) GetNodeId() string {
@@ -660,7 +724,7 @@ type NodeGroup struct {
 
 func (x *NodeGroup) Reset() {
 	*x = NodeGroup{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[3]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -672,7 +736,7 @@ func (x *NodeGroup) String() string {
 func (*NodeGroup) ProtoMessage() {}
 
 func (x *NodeGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[3]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -685,7 +749,7 @@ func (x *NodeGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeGroup.ProtoReflect.Descriptor instead.
 func (*NodeGroup) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{3}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *NodeGroup) GetGroupId() string {
@@ -742,7 +806,7 @@ type Layout struct {
 
 func (x *Layout) Reset() {
 	*x = Layout{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[4]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +818,7 @@ func (x *Layout) String() string {
 func (*Layout) ProtoMessage() {}
 
 func (x *Layout) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[4]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +831,7 @@ func (x *Layout) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Layout.ProtoReflect.Descriptor instead.
 func (*Layout) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{4}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Layout) GetX() float64 {
@@ -811,7 +875,7 @@ type GraphEdge struct {
 
 func (x *GraphEdge) Reset() {
 	*x = GraphEdge{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[5]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +887,7 @@ func (x *GraphEdge) String() string {
 func (*GraphEdge) ProtoMessage() {}
 
 func (x *GraphEdge) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[5]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -836,7 +900,7 @@ func (x *GraphEdge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphEdge.ProtoReflect.Descriptor instead.
 func (*GraphEdge) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{5}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GraphEdge) GetEdgeId() string {
@@ -884,7 +948,7 @@ type SaveGraphRequest struct {
 
 func (x *SaveGraphRequest) Reset() {
 	*x = SaveGraphRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[6]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +960,7 @@ func (x *SaveGraphRequest) String() string {
 func (*SaveGraphRequest) ProtoMessage() {}
 
 func (x *SaveGraphRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[6]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +973,7 @@ func (x *SaveGraphRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveGraphRequest.ProtoReflect.Descriptor instead.
 func (*SaveGraphRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{6}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SaveGraphRequest) GetEventId() string {
@@ -935,7 +999,7 @@ type GraphViolations struct {
 
 func (x *GraphViolations) Reset() {
 	*x = GraphViolations{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[7]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -947,7 +1011,7 @@ func (x *GraphViolations) String() string {
 func (*GraphViolations) ProtoMessage() {}
 
 func (x *GraphViolations) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[7]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -960,7 +1024,7 @@ func (x *GraphViolations) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphViolations.ProtoReflect.Descriptor instead.
 func (*GraphViolations) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{7}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GraphViolations) GetViolations() []*GraphViolation {
@@ -982,7 +1046,7 @@ type GraphViolation struct {
 
 func (x *GraphViolation) Reset() {
 	*x = GraphViolation{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[8]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -994,7 +1058,7 @@ func (x *GraphViolation) String() string {
 func (*GraphViolation) ProtoMessage() {}
 
 func (x *GraphViolation) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[8]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1007,7 +1071,7 @@ func (x *GraphViolation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphViolation.ProtoReflect.Descriptor instead.
 func (*GraphViolation) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{8}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GraphViolation) GetKind() ViolationKind {
@@ -1048,7 +1112,7 @@ type ObservationPointMapping struct {
 
 func (x *ObservationPointMapping) Reset() {
 	*x = ObservationPointMapping{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[9]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1060,7 +1124,7 @@ func (x *ObservationPointMapping) String() string {
 func (*ObservationPointMapping) ProtoMessage() {}
 
 func (x *ObservationPointMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[9]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1073,7 +1137,7 @@ func (x *ObservationPointMapping) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObservationPointMapping.ProtoReflect.Descriptor instead.
 func (*ObservationPointMapping) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{9}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ObservationPointMapping) GetObservationPointId() string {
@@ -1100,7 +1164,7 @@ type MapObservationPointRequest struct {
 
 func (x *MapObservationPointRequest) Reset() {
 	*x = MapObservationPointRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[10]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1112,7 +1176,7 @@ func (x *MapObservationPointRequest) String() string {
 func (*MapObservationPointRequest) ProtoMessage() {}
 
 func (x *MapObservationPointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[10]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1125,7 +1189,7 @@ func (x *MapObservationPointRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MapObservationPointRequest.ProtoReflect.Descriptor instead.
 func (*MapObservationPointRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{10}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MapObservationPointRequest) GetEventId() string {
@@ -1152,7 +1216,7 @@ type MapObservationPointResponse struct {
 
 func (x *MapObservationPointResponse) Reset() {
 	*x = MapObservationPointResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[11]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1164,7 +1228,7 @@ func (x *MapObservationPointResponse) String() string {
 func (*MapObservationPointResponse) ProtoMessage() {}
 
 func (x *MapObservationPointResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[11]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1177,7 +1241,7 @@ func (x *MapObservationPointResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MapObservationPointResponse.ProtoReflect.Descriptor instead.
 func (*MapObservationPointResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{11}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *MapObservationPointResponse) GetMapping() *ObservationPointMapping {
@@ -1206,7 +1270,7 @@ type QrLocation struct {
 
 func (x *QrLocation) Reset() {
 	*x = QrLocation{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[12]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1282,7 @@ func (x *QrLocation) String() string {
 func (*QrLocation) ProtoMessage() {}
 
 func (x *QrLocation) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[12]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1295,7 @@ func (x *QrLocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QrLocation.ProtoReflect.Descriptor instead.
 func (*QrLocation) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{12}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *QrLocation) GetQrLocationId() string {
@@ -1272,7 +1336,7 @@ type AddQrLocationRequest struct {
 
 func (x *AddQrLocationRequest) Reset() {
 	*x = AddQrLocationRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[13]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1284,7 +1348,7 @@ func (x *AddQrLocationRequest) String() string {
 func (*AddQrLocationRequest) ProtoMessage() {}
 
 func (x *AddQrLocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[13]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1297,7 +1361,7 @@ func (x *AddQrLocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddQrLocationRequest.ProtoReflect.Descriptor instead.
 func (*AddQrLocationRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{13}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AddQrLocationRequest) GetEventId() string {
@@ -1324,7 +1388,7 @@ type AddQrLocationResponse struct {
 
 func (x *AddQrLocationResponse) Reset() {
 	*x = AddQrLocationResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[14]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1336,7 +1400,7 @@ func (x *AddQrLocationResponse) String() string {
 func (*AddQrLocationResponse) ProtoMessage() {}
 
 func (x *AddQrLocationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[14]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1349,7 +1413,7 @@ func (x *AddQrLocationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddQrLocationResponse.ProtoReflect.Descriptor instead.
 func (*AddQrLocationResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{14}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AddQrLocationResponse) GetQrLocation() *QrLocation {
@@ -1376,7 +1440,7 @@ type UpdateQrLocationRequest struct {
 
 func (x *UpdateQrLocationRequest) Reset() {
 	*x = UpdateQrLocationRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[15]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1388,7 +1452,7 @@ func (x *UpdateQrLocationRequest) String() string {
 func (*UpdateQrLocationRequest) ProtoMessage() {}
 
 func (x *UpdateQrLocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[15]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1401,7 +1465,7 @@ func (x *UpdateQrLocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateQrLocationRequest.ProtoReflect.Descriptor instead.
 func (*UpdateQrLocationRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{15}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UpdateQrLocationRequest) GetEventId() string {
@@ -1428,7 +1492,7 @@ type UpdateQrLocationResponse struct {
 
 func (x *UpdateQrLocationResponse) Reset() {
 	*x = UpdateQrLocationResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[16]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1440,7 +1504,7 @@ func (x *UpdateQrLocationResponse) String() string {
 func (*UpdateQrLocationResponse) ProtoMessage() {}
 
 func (x *UpdateQrLocationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[16]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1453,7 +1517,7 @@ func (x *UpdateQrLocationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateQrLocationResponse.ProtoReflect.Descriptor instead.
 func (*UpdateQrLocationResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{16}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateQrLocationResponse) GetQrLocation() *QrLocation {
@@ -1480,7 +1544,7 @@ type RemoveQrLocationRequest struct {
 
 func (x *RemoveQrLocationRequest) Reset() {
 	*x = RemoveQrLocationRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[17]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1492,7 +1556,7 @@ func (x *RemoveQrLocationRequest) String() string {
 func (*RemoveQrLocationRequest) ProtoMessage() {}
 
 func (x *RemoveQrLocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[17]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1505,7 +1569,7 @@ func (x *RemoveQrLocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveQrLocationRequest.ProtoReflect.Descriptor instead.
 func (*RemoveQrLocationRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{17}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RemoveQrLocationRequest) GetEventId() string {
@@ -1531,7 +1595,7 @@ type RemoveQrLocationResponse struct {
 
 func (x *RemoveQrLocationResponse) Reset() {
 	*x = RemoveQrLocationResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[18]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1543,7 +1607,7 @@ func (x *RemoveQrLocationResponse) String() string {
 func (*RemoveQrLocationResponse) ProtoMessage() {}
 
 func (x *RemoveQrLocationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[18]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1556,7 +1620,7 @@ func (x *RemoveQrLocationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveQrLocationResponse.ProtoReflect.Descriptor instead.
 func (*RemoveQrLocationResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{18}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RemoveQrLocationResponse) GetMeta() *GraphMeta {
@@ -1577,7 +1641,7 @@ type GetQrLocationsRequest struct {
 
 func (x *GetQrLocationsRequest) Reset() {
 	*x = GetQrLocationsRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[19]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1589,7 +1653,7 @@ func (x *GetQrLocationsRequest) String() string {
 func (*GetQrLocationsRequest) ProtoMessage() {}
 
 func (x *GetQrLocationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[19]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1602,7 +1666,7 @@ func (x *GetQrLocationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQrLocationsRequest.ProtoReflect.Descriptor instead.
 func (*GetQrLocationsRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{19}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetQrLocationsRequest) GetEventId() string {
@@ -1636,7 +1700,7 @@ type GetQrLocationsResponse struct {
 
 func (x *GetQrLocationsResponse) Reset() {
 	*x = GetQrLocationsResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[20]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1648,7 +1712,7 @@ func (x *GetQrLocationsResponse) String() string {
 func (*GetQrLocationsResponse) ProtoMessage() {}
 
 func (x *GetQrLocationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[20]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1661,7 +1725,7 @@ func (x *GetQrLocationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetQrLocationsResponse.ProtoReflect.Descriptor instead.
 func (*GetQrLocationsResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{20}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetQrLocationsResponse) GetQrLocations() []*QrLocation {
@@ -1687,7 +1751,7 @@ type GetGraphRequest struct {
 
 func (x *GetGraphRequest) Reset() {
 	*x = GetGraphRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[21]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1699,7 +1763,7 @@ func (x *GetGraphRequest) String() string {
 func (*GetGraphRequest) ProtoMessage() {}
 
 func (x *GetGraphRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[21]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1712,7 +1776,7 @@ func (x *GetGraphRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGraphRequest.ProtoReflect.Descriptor instead.
 func (*GetGraphRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{21}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetGraphRequest) GetEventId() string {
@@ -1735,7 +1799,7 @@ type GetGraphResponse struct {
 
 func (x *GetGraphResponse) Reset() {
 	*x = GetGraphResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[22]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1747,7 +1811,7 @@ func (x *GetGraphResponse) String() string {
 func (*GetGraphResponse) ProtoMessage() {}
 
 func (x *GetGraphResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[22]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1760,7 +1824,7 @@ func (x *GetGraphResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGraphResponse.ProtoReflect.Descriptor instead.
 func (*GetGraphResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{22}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetGraphResponse) GetMeta() *GraphMeta {
@@ -1798,6 +1862,102 @@ func (x *GetGraphResponse) GetGuideMapLayout() *GuideMapLayout {
 	return nil
 }
 
+type GetPublishedGraphRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublishedGraphRequest) Reset() {
+	*x = GetPublishedGraphRequest{}
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublishedGraphRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublishedGraphRequest) ProtoMessage() {}
+
+func (x *GetPublishedGraphRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublishedGraphRequest.ProtoReflect.Descriptor instead.
+func (*GetPublishedGraphRequest) Descriptor() ([]byte, []int) {
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetPublishedGraphRequest) GetEventId() string {
+	if x != nil {
+		return x.EventId
+	}
+	return ""
+}
+
+type GetPublishedGraphResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RevisionId    string                 `protobuf:"bytes,1,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
+	Document      *GraphDocument         `protobuf:"bytes,2,opt,name=document,proto3" json:"document,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublishedGraphResponse) Reset() {
+	*x = GetPublishedGraphResponse{}
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublishedGraphResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublishedGraphResponse) ProtoMessage() {}
+
+func (x *GetPublishedGraphResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublishedGraphResponse.ProtoReflect.Descriptor instead.
+func (*GetPublishedGraphResponse) Descriptor() ([]byte, []int) {
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetPublishedGraphResponse) GetRevisionId() string {
+	if x != nil {
+		return x.RevisionId
+	}
+	return ""
+}
+
+func (x *GetPublishedGraphResponse) GetDocument() *GraphDocument {
+	if x != nil {
+		return x.Document
+	}
+	return nil
+}
+
 type GuideMapLayout struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Groups        []*GuideMapGroup       `protobuf:"bytes,1,rep,name=groups,proto3" json:"groups,omitempty"`
@@ -1811,7 +1971,7 @@ type GuideMapLayout struct {
 
 func (x *GuideMapLayout) Reset() {
 	*x = GuideMapLayout{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[23]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1823,7 +1983,7 @@ func (x *GuideMapLayout) String() string {
 func (*GuideMapLayout) ProtoMessage() {}
 
 func (x *GuideMapLayout) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[23]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1836,7 +1996,7 @@ func (x *GuideMapLayout) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapLayout.ProtoReflect.Descriptor instead.
 func (*GuideMapLayout) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{23}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GuideMapLayout) GetGroups() []*GuideMapGroup {
@@ -1883,7 +2043,7 @@ type GuideMapGroup struct {
 
 func (x *GuideMapGroup) Reset() {
 	*x = GuideMapGroup{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[24]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1895,7 +2055,7 @@ func (x *GuideMapGroup) String() string {
 func (*GuideMapGroup) ProtoMessage() {}
 
 func (x *GuideMapGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[24]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1908,7 +2068,7 @@ func (x *GuideMapGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapGroup.ProtoReflect.Descriptor instead.
 func (*GuideMapGroup) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{24}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GuideMapGroup) GetGroupId() string {
@@ -1941,7 +2101,7 @@ type GuideMapObject struct {
 
 func (x *GuideMapObject) Reset() {
 	*x = GuideMapObject{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[25]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1953,7 +2113,7 @@ func (x *GuideMapObject) String() string {
 func (*GuideMapObject) ProtoMessage() {}
 
 func (x *GuideMapObject) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[25]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1966,7 +2126,7 @@ func (x *GuideMapObject) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapObject.ProtoReflect.Descriptor instead.
 func (*GuideMapObject) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{25}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GuideMapObject) GetObjectId() string {
@@ -2106,7 +2266,7 @@ type GuideMapPosition struct {
 
 func (x *GuideMapPosition) Reset() {
 	*x = GuideMapPosition{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[26]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2118,7 +2278,7 @@ func (x *GuideMapPosition) String() string {
 func (*GuideMapPosition) ProtoMessage() {}
 
 func (x *GuideMapPosition) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[26]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2131,7 +2291,7 @@ func (x *GuideMapPosition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapPosition.ProtoReflect.Descriptor instead.
 func (*GuideMapPosition) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{26}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GuideMapPosition) GetX() float64 {
@@ -2164,7 +2324,7 @@ type GuideMapPlace struct {
 
 func (x *GuideMapPlace) Reset() {
 	*x = GuideMapPlace{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[27]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2176,7 +2336,7 @@ func (x *GuideMapPlace) String() string {
 func (*GuideMapPlace) ProtoMessage() {}
 
 func (x *GuideMapPlace) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[27]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2189,7 +2349,7 @@ func (x *GuideMapPlace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapPlace.ProtoReflect.Descriptor instead.
 func (*GuideMapPlace) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{27}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GuideMapPlace) GetCenter() *GuideMapPosition {
@@ -2259,7 +2419,7 @@ type GuideMapConnector struct {
 
 func (x *GuideMapConnector) Reset() {
 	*x = GuideMapConnector{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[28]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2271,7 +2431,7 @@ func (x *GuideMapConnector) String() string {
 func (*GuideMapConnector) ProtoMessage() {}
 
 func (x *GuideMapConnector) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[28]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2284,7 +2444,7 @@ func (x *GuideMapConnector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapConnector.ProtoReflect.Descriptor instead.
 func (*GuideMapConnector) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{28}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GuideMapConnector) GetType() GuideMapConnectorType {
@@ -2319,7 +2479,7 @@ type GuideMapLine struct {
 
 func (x *GuideMapLine) Reset() {
 	*x = GuideMapLine{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[29]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2331,7 +2491,7 @@ func (x *GuideMapLine) String() string {
 func (*GuideMapLine) ProtoMessage() {}
 
 func (x *GuideMapLine) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[29]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2344,7 +2504,7 @@ func (x *GuideMapLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapLine.ProtoReflect.Descriptor instead.
 func (*GuideMapLine) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{29}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GuideMapLine) GetPoints() []*GuideMapPosition {
@@ -2377,7 +2537,7 @@ type GuideMapArea struct {
 
 func (x *GuideMapArea) Reset() {
 	*x = GuideMapArea{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[30]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2389,7 +2549,7 @@ func (x *GuideMapArea) String() string {
 func (*GuideMapArea) ProtoMessage() {}
 
 func (x *GuideMapArea) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[30]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2562,7 @@ func (x *GuideMapArea) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapArea.ProtoReflect.Descriptor instead.
 func (*GuideMapArea) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{30}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GuideMapArea) GetPoints() []*GuideMapPosition {
@@ -2422,7 +2582,7 @@ type GuideMapText struct {
 
 func (x *GuideMapText) Reset() {
 	*x = GuideMapText{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[31]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2434,7 +2594,7 @@ func (x *GuideMapText) String() string {
 func (*GuideMapText) ProtoMessage() {}
 
 func (x *GuideMapText) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[31]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2447,7 +2607,7 @@ func (x *GuideMapText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuideMapText.ProtoReflect.Descriptor instead.
 func (*GuideMapText) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{31}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GuideMapText) GetPosition() *GuideMapPosition {
@@ -2474,7 +2634,7 @@ type SaveGuideMapLayoutRequest struct {
 
 func (x *SaveGuideMapLayoutRequest) Reset() {
 	*x = SaveGuideMapLayoutRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[32]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2486,7 +2646,7 @@ func (x *SaveGuideMapLayoutRequest) String() string {
 func (*SaveGuideMapLayoutRequest) ProtoMessage() {}
 
 func (x *SaveGuideMapLayoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[32]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2499,7 +2659,7 @@ func (x *SaveGuideMapLayoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveGuideMapLayoutRequest.ProtoReflect.Descriptor instead.
 func (*SaveGuideMapLayoutRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{32}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SaveGuideMapLayoutRequest) GetEventId() string {
@@ -2527,7 +2687,7 @@ type GetGuideMapLayoutRequest struct {
 
 func (x *GetGuideMapLayoutRequest) Reset() {
 	*x = GetGuideMapLayoutRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[33]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2539,7 +2699,7 @@ func (x *GetGuideMapLayoutRequest) String() string {
 func (*GetGuideMapLayoutRequest) ProtoMessage() {}
 
 func (x *GetGuideMapLayoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[33]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2552,7 +2712,7 @@ func (x *GetGuideMapLayoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGuideMapLayoutRequest.ProtoReflect.Descriptor instead.
 func (*GetGuideMapLayoutRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{33}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetGuideMapLayoutRequest) GetEventId() string {
@@ -2588,7 +2748,7 @@ type GetGuideMapLayoutResponse struct {
 
 func (x *GetGuideMapLayoutResponse) Reset() {
 	*x = GetGuideMapLayoutResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[34]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2600,7 +2760,7 @@ func (x *GetGuideMapLayoutResponse) String() string {
 func (*GetGuideMapLayoutResponse) ProtoMessage() {}
 
 func (x *GetGuideMapLayoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[34]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2613,7 +2773,7 @@ func (x *GetGuideMapLayoutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGuideMapLayoutResponse.ProtoReflect.Descriptor instead.
 func (*GetGuideMapLayoutResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{34}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetGuideMapLayoutResponse) GetRevisionId() string {
@@ -2653,7 +2813,7 @@ type PublishRevisionRequest struct {
 
 func (x *PublishRevisionRequest) Reset() {
 	*x = PublishRevisionRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[35]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2665,7 +2825,7 @@ func (x *PublishRevisionRequest) String() string {
 func (*PublishRevisionRequest) ProtoMessage() {}
 
 func (x *PublishRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[35]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2678,7 +2838,7 @@ func (x *PublishRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishRevisionRequest.ProtoReflect.Descriptor instead.
 func (*PublishRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{35}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *PublishRevisionRequest) GetEventId() string {
@@ -2697,7 +2857,7 @@ type GetCurrentRevisionRequest struct {
 
 func (x *GetCurrentRevisionRequest) Reset() {
 	*x = GetCurrentRevisionRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[36]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2709,7 +2869,7 @@ func (x *GetCurrentRevisionRequest) String() string {
 func (*GetCurrentRevisionRequest) ProtoMessage() {}
 
 func (x *GetCurrentRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[36]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2722,7 +2882,7 @@ func (x *GetCurrentRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentRevisionRequest.ProtoReflect.Descriptor instead.
 func (*GetCurrentRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{36}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GetCurrentRevisionRequest) GetEventId() string {
@@ -2742,7 +2902,7 @@ type GetMappingsRequest struct {
 
 func (x *GetMappingsRequest) Reset() {
 	*x = GetMappingsRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[37]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2754,7 +2914,7 @@ func (x *GetMappingsRequest) String() string {
 func (*GetMappingsRequest) ProtoMessage() {}
 
 func (x *GetMappingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[37]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2767,7 +2927,7 @@ func (x *GetMappingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMappingsRequest.ProtoReflect.Descriptor instead.
 func (*GetMappingsRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{37}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetMappingsRequest) GetEventId() string {
@@ -2794,7 +2954,7 @@ type GetMappingsResponse struct {
 
 func (x *GetMappingsResponse) Reset() {
 	*x = GetMappingsResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[38]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2806,7 +2966,7 @@ func (x *GetMappingsResponse) String() string {
 func (*GetMappingsResponse) ProtoMessage() {}
 
 func (x *GetMappingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[38]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2819,7 +2979,7 @@ func (x *GetMappingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMappingsResponse.ProtoReflect.Descriptor instead.
 func (*GetMappingsResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{38}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetMappingsResponse) GetRevisionId() string {
@@ -2845,7 +3005,7 @@ type GetDisplayNamesRequest struct {
 
 func (x *GetDisplayNamesRequest) Reset() {
 	*x = GetDisplayNamesRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[39]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2857,7 +3017,7 @@ func (x *GetDisplayNamesRequest) String() string {
 func (*GetDisplayNamesRequest) ProtoMessage() {}
 
 func (x *GetDisplayNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[39]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2870,7 +3030,7 @@ func (x *GetDisplayNamesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDisplayNamesRequest.ProtoReflect.Descriptor instead.
 func (*GetDisplayNamesRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{39}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GetDisplayNamesRequest) GetEventId() string {
@@ -2892,7 +3052,7 @@ type GetDisplayNamesResponse struct {
 
 func (x *GetDisplayNamesResponse) Reset() {
 	*x = GetDisplayNamesResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[40]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2904,7 +3064,7 @@ func (x *GetDisplayNamesResponse) String() string {
 func (*GetDisplayNamesResponse) ProtoMessage() {}
 
 func (x *GetDisplayNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[40]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2917,7 +3077,7 @@ func (x *GetDisplayNamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDisplayNamesResponse.ProtoReflect.Descriptor instead.
 func (*GetDisplayNamesResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{40}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetDisplayNamesResponse) GetRevisionId() string {
@@ -2957,7 +3117,7 @@ type LocalizedText struct {
 
 func (x *LocalizedText) Reset() {
 	*x = LocalizedText{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[41]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2969,7 +3129,7 @@ func (x *LocalizedText) String() string {
 func (*LocalizedText) ProtoMessage() {}
 
 func (x *LocalizedText) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[41]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2982,7 +3142,7 @@ func (x *LocalizedText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocalizedText.ProtoReflect.Descriptor instead.
 func (*LocalizedText) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{41}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *LocalizedText) GetTexts() map[string]string {
@@ -3002,7 +3162,7 @@ type RouteEndpoints struct {
 
 func (x *RouteEndpoints) Reset() {
 	*x = RouteEndpoints{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[42]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3014,7 +3174,7 @@ func (x *RouteEndpoints) String() string {
 func (*RouteEndpoints) ProtoMessage() {}
 
 func (x *RouteEndpoints) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[42]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3027,7 +3187,7 @@ func (x *RouteEndpoints) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteEndpoints.ProtoReflect.Descriptor instead.
 func (*RouteEndpoints) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{42}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *RouteEndpoints) GetFromPointId() string {
@@ -3053,7 +3213,7 @@ type GetGatePointsRequest struct {
 
 func (x *GetGatePointsRequest) Reset() {
 	*x = GetGatePointsRequest{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[43]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3065,7 +3225,7 @@ func (x *GetGatePointsRequest) String() string {
 func (*GetGatePointsRequest) ProtoMessage() {}
 
 func (x *GetGatePointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[43]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3078,7 +3238,7 @@ func (x *GetGatePointsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGatePointsRequest.ProtoReflect.Descriptor instead.
 func (*GetGatePointsRequest) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{43}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GetGatePointsRequest) GetEventId() string {
@@ -3098,7 +3258,7 @@ type GetGatePointsResponse struct {
 
 func (x *GetGatePointsResponse) Reset() {
 	*x = GetGatePointsResponse{}
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[44]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3110,7 +3270,7 @@ func (x *GetGatePointsResponse) String() string {
 func (*GetGatePointsResponse) ProtoMessage() {}
 
 func (x *GetGatePointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tolo_graph_v1_graph_proto_msgTypes[44]
+	mi := &file_tolo_graph_v1_graph_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3123,7 +3283,7 @@ func (x *GetGatePointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGatePointsResponse.ProtoReflect.Descriptor instead.
 func (*GetGatePointsResponse) Descriptor() ([]byte, []int) {
-	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{44}
+	return file_tolo_graph_v1_graph_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *GetGatePointsResponse) GetRevisionId() string {
@@ -3149,11 +3309,14 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
 	"revisionId\x12*\n" +
-	"\x11draft_revision_id\x18\x03 \x01(\tR\x0fdraftRevisionId\"\xa1\x01\n" +
+	"\x11draft_revision_id\x18\x03 \x01(\tR\x0fdraftRevisionId\"\xd7\x01\n" +
 	"\rGraphDocument\x12.\n" +
 	"\x05nodes\x18\x01 \x03(\v2\x18.tolo.graph.v1.GraphNodeR\x05nodes\x120\n" +
 	"\x06groups\x18\x02 \x03(\v2\x18.tolo.graph.v1.NodeGroupR\x06groups\x12.\n" +
-	"\x05edges\x18\x03 \x03(\v2\x18.tolo.graph.v1.GraphEdgeR\x05edges\"\x9d\x02\n" +
+	"\x05edges\x18\x03 \x03(\v2\x18.tolo.graph.v1.GraphEdgeR\x05edges\x124\n" +
+	"\x05gates\x18\x04 \x03(\v2\x1e.tolo.graph.v1.GateDesignationR\x05gates\"*\n" +
+	"\x0fGateDesignation\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\"\x9d\x02\n" +
 	"\tGraphNode\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x124\n" +
 	"\tnode_type\x18\x02 \x01(\x0e2\x17.tolo.graph.v1.NodeTypeR\bnodeType\x12<\n" +
@@ -3257,7 +3420,13 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\bdocument\x18\x02 \x01(\v2\x1c.tolo.graph.v1.GraphDocumentR\bdocument\x12d\n" +
 	"\x1aobservation_point_mappings\x18\x03 \x03(\v2&.tolo.graph.v1.ObservationPointMappingR\x18observationPointMappings\x12<\n" +
 	"\fqr_locations\x18\x04 \x03(\v2\x19.tolo.graph.v1.QrLocationR\vqrLocations\x12G\n" +
-	"\x10guide_map_layout\x18\x05 \x01(\v2\x1d.tolo.graph.v1.GuideMapLayoutR\x0eguideMapLayout\"\xd3\x01\n" +
+	"\x10guide_map_layout\x18\x05 \x01(\v2\x1d.tolo.graph.v1.GuideMapLayoutR\x0eguideMapLayout\"5\n" +
+	"\x18GetPublishedGraphRequest\x12\x19\n" +
+	"\bevent_id\x18\x01 \x01(\tR\aeventId\"v\n" +
+	"\x19GetPublishedGraphResponse\x12\x1f\n" +
+	"\vrevision_id\x18\x01 \x01(\tR\n" +
+	"revisionId\x128\n" +
+	"\bdocument\x18\x02 \x01(\v2\x1c.tolo.graph.v1.GraphDocumentR\bdocument\"\xd3\x01\n" +
 	"\x0eGuideMapLayout\x124\n" +
 	"\x06groups\x18\x01 \x03(\v2\x1c.tolo.graph.v1.GuideMapGroupR\x06groups\x127\n" +
 	"\aobjects\x18\x02 \x03(\v2\x1d.tolo.graph.v1.GuideMapObjectR\aobjects\x12\x14\n" +
@@ -3383,7 +3552,7 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\rEdgeDirection\x12\x1e\n" +
 	"\x1aEDGE_DIRECTION_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16EDGE_DIRECTION_ONE_WAY\x10\x01\x12\x1c\n" +
-	"\x18EDGE_DIRECTION_BOTH_WAYS\x10\x02*\xd3\a\n" +
+	"\x18EDGE_DIRECTION_BOTH_WAYS\x10\x02*\xc6\b\n" +
 	"\rViolationKind\x12\x1e\n" +
 	"\x1aVIOLATION_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cVIOLATION_KIND_EMPTY_NODE_ID\x10\x01\x12$\n" +
@@ -3410,12 +3579,16 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\"VIOLATION_KIND_GRAPH_WITHOUT_POINT\x10\x15\x12&\n" +
 	"\"VIOLATION_KIND_POINT_WITHOUT_LABEL\x10\x16\x12\"\n" +
 	"\x1eVIOLATION_KIND_TOO_MANY_POINTS\x10\x17\x12\"\n" +
-	"\x1eVIOLATION_KIND_TOO_MANY_ROUTES\x10\x18*q\n" +
+	"\x1eVIOLATION_KIND_TOO_MANY_ROUTES\x10\x18\x12$\n" +
+	" VIOLATION_KIND_MISSING_GATE_NODE\x10\x19\x12(\n" +
+	"$VIOLATION_KIND_EXTERNAL_NODE_AS_GATE\x10\x1a\x12!\n" +
+	"\x1dVIOLATION_KIND_DUPLICATE_GATE\x10\x1b*\x88\x01\n" +
 	"\vElementKind\x12\x1c\n" +
 	"\x18ELEMENT_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ELEMENT_KIND_NODE\x10\x01\x12\x16\n" +
 	"\x12ELEMENT_KIND_GROUP\x10\x02\x12\x15\n" +
-	"\x11ELEMENT_KIND_EDGE\x10\x03*\x9c\x01\n" +
+	"\x11ELEMENT_KIND_EDGE\x10\x03\x12\x15\n" +
+	"\x11ELEMENT_KIND_GATE\x10\x04*\x9c\x01\n" +
 	"\x12GuideMapPlaceShape\x12%\n" +
 	"!GUIDE_MAP_PLACE_SHAPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19GUIDE_MAP_PLACE_SHAPE_PIN\x10\x01\x12\x1e\n" +
@@ -3430,7 +3603,7 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	")GUIDE_MAP_CONNECTOR_DIRECTION_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"GUIDE_MAP_CONNECTOR_DIRECTION_BOTH\x10\x01\x12$\n" +
 	" GUIDE_MAP_CONNECTOR_DIRECTION_UP\x10\x02\x12&\n" +
-	"\"GUIDE_MAP_CONNECTOR_DIRECTION_DOWN\x10\x032\x97\b\n" +
+	"\"GUIDE_MAP_CONNECTOR_DIRECTION_DOWN\x10\x032\xa3\t\n" +
 	"\x15GraphAuthoringService\x12k\n" +
 	"\tSaveGraph\x12\x1f.tolo.graph.v1.SaveGraphRequest\x1a\x18.tolo.graph.v1.GraphMeta\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access\x12\x91\x01\n" +
 	"\x13MapObservationPoint\x12).tolo.graph.v1.MapObservationPointRequest\x1a*.tolo.graph.v1.MapObservationPointResponse\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access\x12\x7f\n" +
@@ -3439,7 +3612,8 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\x10RemoveQrLocation\x12&.tolo.graph.v1.RemoveQrLocationRequest\x1a'.tolo.graph.v1.RemoveQrLocationResponse\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access\x12}\n" +
 	"\x12SaveGuideMapLayout\x12(.tolo.graph.v1.SaveGuideMapLayoutRequest\x1a\x18.tolo.graph.v1.GraphMeta\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access\x12n\n" +
 	"\bGetGraph\x12\x1e.tolo.graph.v1.GetGraphRequest\x1a\x1f.tolo.graph.v1.GetGraphResponse\"!\x8a\xb5\x18\x1d\b\x02\x12\vevents.read\x1a\fevent_access\x12w\n" +
-	"\x0fPublishRevision\x12%.tolo.graph.v1.PublishRevisionRequest\x1a\x18.tolo.graph.v1.GraphMeta\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access2\xde\x04\n" +
+	"\x0fPublishRevision\x12%.tolo.graph.v1.PublishRevisionRequest\x1a\x18.tolo.graph.v1.GraphMeta\"#\x8a\xb5\x18\x1f\b\x02\x12\revents.manage\x1a\fevent_access\x12\x89\x01\n" +
+	"\x11GetPublishedGraph\x12'.tolo.graph.v1.GetPublishedGraphRequest\x1a(.tolo.graph.v1.GetPublishedGraphResponse\"!\x8a\xb5\x18\x1d\b\x02\x12\vevents.read\x1a\fevent_access2\xde\x04\n" +
 	"\x12GraphSupplyService\x12U\n" +
 	"\x12GetCurrentRevision\x12(.tolo.graph.v1.GetCurrentRevisionRequest\x1a\x15.tolo.kernel.v1.Graph\x12d\n" +
 	"\x1bGetObservationPointMappings\x12!.tolo.graph.v1.GetMappingsRequest\x1a\".tolo.graph.v1.GetMappingsResponse\x12`\n" +
@@ -3463,7 +3637,7 @@ func file_tolo_graph_v1_graph_proto_rawDescGZIP() []byte {
 }
 
 var file_tolo_graph_v1_graph_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_tolo_graph_v1_graph_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
+var file_tolo_graph_v1_graph_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
 var file_tolo_graph_v1_graph_proto_goTypes = []any{
 	(NodeType)(0),                       // 0: tolo.graph.v1.NodeType
 	(EdgeDirection)(0),                  // 1: tolo.graph.v1.EdgeDirection
@@ -3474,154 +3648,161 @@ var file_tolo_graph_v1_graph_proto_goTypes = []any{
 	(GuideMapConnectorDirection)(0),     // 6: tolo.graph.v1.GuideMapConnectorDirection
 	(*GraphMeta)(nil),                   // 7: tolo.graph.v1.GraphMeta
 	(*GraphDocument)(nil),               // 8: tolo.graph.v1.GraphDocument
-	(*GraphNode)(nil),                   // 9: tolo.graph.v1.GraphNode
-	(*NodeGroup)(nil),                   // 10: tolo.graph.v1.NodeGroup
-	(*Layout)(nil),                      // 11: tolo.graph.v1.Layout
-	(*GraphEdge)(nil),                   // 12: tolo.graph.v1.GraphEdge
-	(*SaveGraphRequest)(nil),            // 13: tolo.graph.v1.SaveGraphRequest
-	(*GraphViolations)(nil),             // 14: tolo.graph.v1.GraphViolations
-	(*GraphViolation)(nil),              // 15: tolo.graph.v1.GraphViolation
-	(*ObservationPointMapping)(nil),     // 16: tolo.graph.v1.ObservationPointMapping
-	(*MapObservationPointRequest)(nil),  // 17: tolo.graph.v1.MapObservationPointRequest
-	(*MapObservationPointResponse)(nil), // 18: tolo.graph.v1.MapObservationPointResponse
-	(*QrLocation)(nil),                  // 19: tolo.graph.v1.QrLocation
-	(*AddQrLocationRequest)(nil),        // 20: tolo.graph.v1.AddQrLocationRequest
-	(*AddQrLocationResponse)(nil),       // 21: tolo.graph.v1.AddQrLocationResponse
-	(*UpdateQrLocationRequest)(nil),     // 22: tolo.graph.v1.UpdateQrLocationRequest
-	(*UpdateQrLocationResponse)(nil),    // 23: tolo.graph.v1.UpdateQrLocationResponse
-	(*RemoveQrLocationRequest)(nil),     // 24: tolo.graph.v1.RemoveQrLocationRequest
-	(*RemoveQrLocationResponse)(nil),    // 25: tolo.graph.v1.RemoveQrLocationResponse
-	(*GetQrLocationsRequest)(nil),       // 26: tolo.graph.v1.GetQrLocationsRequest
-	(*GetQrLocationsResponse)(nil),      // 27: tolo.graph.v1.GetQrLocationsResponse
-	(*GetGraphRequest)(nil),             // 28: tolo.graph.v1.GetGraphRequest
-	(*GetGraphResponse)(nil),            // 29: tolo.graph.v1.GetGraphResponse
-	(*GuideMapLayout)(nil),              // 30: tolo.graph.v1.GuideMapLayout
-	(*GuideMapGroup)(nil),               // 31: tolo.graph.v1.GuideMapGroup
-	(*GuideMapObject)(nil),              // 32: tolo.graph.v1.GuideMapObject
-	(*GuideMapPosition)(nil),            // 33: tolo.graph.v1.GuideMapPosition
-	(*GuideMapPlace)(nil),               // 34: tolo.graph.v1.GuideMapPlace
-	(*GuideMapConnector)(nil),           // 35: tolo.graph.v1.GuideMapConnector
-	(*GuideMapLine)(nil),                // 36: tolo.graph.v1.GuideMapLine
-	(*GuideMapArea)(nil),                // 37: tolo.graph.v1.GuideMapArea
-	(*GuideMapText)(nil),                // 38: tolo.graph.v1.GuideMapText
-	(*SaveGuideMapLayoutRequest)(nil),   // 39: tolo.graph.v1.SaveGuideMapLayoutRequest
-	(*GetGuideMapLayoutRequest)(nil),    // 40: tolo.graph.v1.GetGuideMapLayoutRequest
-	(*GetGuideMapLayoutResponse)(nil),   // 41: tolo.graph.v1.GetGuideMapLayoutResponse
-	(*PublishRevisionRequest)(nil),      // 42: tolo.graph.v1.PublishRevisionRequest
-	(*GetCurrentRevisionRequest)(nil),   // 43: tolo.graph.v1.GetCurrentRevisionRequest
-	(*GetMappingsRequest)(nil),          // 44: tolo.graph.v1.GetMappingsRequest
-	(*GetMappingsResponse)(nil),         // 45: tolo.graph.v1.GetMappingsResponse
-	(*GetDisplayNamesRequest)(nil),      // 46: tolo.graph.v1.GetDisplayNamesRequest
-	(*GetDisplayNamesResponse)(nil),     // 47: tolo.graph.v1.GetDisplayNamesResponse
-	(*LocalizedText)(nil),               // 48: tolo.graph.v1.LocalizedText
-	(*RouteEndpoints)(nil),              // 49: tolo.graph.v1.RouteEndpoints
-	(*GetGatePointsRequest)(nil),        // 50: tolo.graph.v1.GetGatePointsRequest
-	(*GetGatePointsResponse)(nil),       // 51: tolo.graph.v1.GetGatePointsResponse
-	nil,                                 // 52: tolo.graph.v1.GraphNode.LabelsEntry
-	nil,                                 // 53: tolo.graph.v1.NodeGroup.LabelsEntry
-	nil,                                 // 54: tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry
-	nil,                                 // 55: tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry
-	nil,                                 // 56: tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry
-	nil,                                 // 57: tolo.graph.v1.GetDisplayNamesResponse.RouteDisplayNamesEntry
-	nil,                                 // 58: tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry
-	nil,                                 // 59: tolo.graph.v1.LocalizedText.TextsEntry
-	(*v1.GraphAnchor)(nil),              // 60: tolo.kernel.v1.GraphAnchor
-	(*v1.Graph)(nil),                    // 61: tolo.kernel.v1.Graph
+	(*GateDesignation)(nil),             // 9: tolo.graph.v1.GateDesignation
+	(*GraphNode)(nil),                   // 10: tolo.graph.v1.GraphNode
+	(*NodeGroup)(nil),                   // 11: tolo.graph.v1.NodeGroup
+	(*Layout)(nil),                      // 12: tolo.graph.v1.Layout
+	(*GraphEdge)(nil),                   // 13: tolo.graph.v1.GraphEdge
+	(*SaveGraphRequest)(nil),            // 14: tolo.graph.v1.SaveGraphRequest
+	(*GraphViolations)(nil),             // 15: tolo.graph.v1.GraphViolations
+	(*GraphViolation)(nil),              // 16: tolo.graph.v1.GraphViolation
+	(*ObservationPointMapping)(nil),     // 17: tolo.graph.v1.ObservationPointMapping
+	(*MapObservationPointRequest)(nil),  // 18: tolo.graph.v1.MapObservationPointRequest
+	(*MapObservationPointResponse)(nil), // 19: tolo.graph.v1.MapObservationPointResponse
+	(*QrLocation)(nil),                  // 20: tolo.graph.v1.QrLocation
+	(*AddQrLocationRequest)(nil),        // 21: tolo.graph.v1.AddQrLocationRequest
+	(*AddQrLocationResponse)(nil),       // 22: tolo.graph.v1.AddQrLocationResponse
+	(*UpdateQrLocationRequest)(nil),     // 23: tolo.graph.v1.UpdateQrLocationRequest
+	(*UpdateQrLocationResponse)(nil),    // 24: tolo.graph.v1.UpdateQrLocationResponse
+	(*RemoveQrLocationRequest)(nil),     // 25: tolo.graph.v1.RemoveQrLocationRequest
+	(*RemoveQrLocationResponse)(nil),    // 26: tolo.graph.v1.RemoveQrLocationResponse
+	(*GetQrLocationsRequest)(nil),       // 27: tolo.graph.v1.GetQrLocationsRequest
+	(*GetQrLocationsResponse)(nil),      // 28: tolo.graph.v1.GetQrLocationsResponse
+	(*GetGraphRequest)(nil),             // 29: tolo.graph.v1.GetGraphRequest
+	(*GetGraphResponse)(nil),            // 30: tolo.graph.v1.GetGraphResponse
+	(*GetPublishedGraphRequest)(nil),    // 31: tolo.graph.v1.GetPublishedGraphRequest
+	(*GetPublishedGraphResponse)(nil),   // 32: tolo.graph.v1.GetPublishedGraphResponse
+	(*GuideMapLayout)(nil),              // 33: tolo.graph.v1.GuideMapLayout
+	(*GuideMapGroup)(nil),               // 34: tolo.graph.v1.GuideMapGroup
+	(*GuideMapObject)(nil),              // 35: tolo.graph.v1.GuideMapObject
+	(*GuideMapPosition)(nil),            // 36: tolo.graph.v1.GuideMapPosition
+	(*GuideMapPlace)(nil),               // 37: tolo.graph.v1.GuideMapPlace
+	(*GuideMapConnector)(nil),           // 38: tolo.graph.v1.GuideMapConnector
+	(*GuideMapLine)(nil),                // 39: tolo.graph.v1.GuideMapLine
+	(*GuideMapArea)(nil),                // 40: tolo.graph.v1.GuideMapArea
+	(*GuideMapText)(nil),                // 41: tolo.graph.v1.GuideMapText
+	(*SaveGuideMapLayoutRequest)(nil),   // 42: tolo.graph.v1.SaveGuideMapLayoutRequest
+	(*GetGuideMapLayoutRequest)(nil),    // 43: tolo.graph.v1.GetGuideMapLayoutRequest
+	(*GetGuideMapLayoutResponse)(nil),   // 44: tolo.graph.v1.GetGuideMapLayoutResponse
+	(*PublishRevisionRequest)(nil),      // 45: tolo.graph.v1.PublishRevisionRequest
+	(*GetCurrentRevisionRequest)(nil),   // 46: tolo.graph.v1.GetCurrentRevisionRequest
+	(*GetMappingsRequest)(nil),          // 47: tolo.graph.v1.GetMappingsRequest
+	(*GetMappingsResponse)(nil),         // 48: tolo.graph.v1.GetMappingsResponse
+	(*GetDisplayNamesRequest)(nil),      // 49: tolo.graph.v1.GetDisplayNamesRequest
+	(*GetDisplayNamesResponse)(nil),     // 50: tolo.graph.v1.GetDisplayNamesResponse
+	(*LocalizedText)(nil),               // 51: tolo.graph.v1.LocalizedText
+	(*RouteEndpoints)(nil),              // 52: tolo.graph.v1.RouteEndpoints
+	(*GetGatePointsRequest)(nil),        // 53: tolo.graph.v1.GetGatePointsRequest
+	(*GetGatePointsResponse)(nil),       // 54: tolo.graph.v1.GetGatePointsResponse
+	nil,                                 // 55: tolo.graph.v1.GraphNode.LabelsEntry
+	nil,                                 // 56: tolo.graph.v1.NodeGroup.LabelsEntry
+	nil,                                 // 57: tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry
+	nil,                                 // 58: tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry
+	nil,                                 // 59: tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry
+	nil,                                 // 60: tolo.graph.v1.GetDisplayNamesResponse.RouteDisplayNamesEntry
+	nil,                                 // 61: tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry
+	nil,                                 // 62: tolo.graph.v1.LocalizedText.TextsEntry
+	(*v1.GraphAnchor)(nil),              // 63: tolo.kernel.v1.GraphAnchor
+	(*v1.Graph)(nil),                    // 64: tolo.kernel.v1.Graph
 }
 var file_tolo_graph_v1_graph_proto_depIdxs = []int32{
-	9,  // 0: tolo.graph.v1.GraphDocument.nodes:type_name -> tolo.graph.v1.GraphNode
-	10, // 1: tolo.graph.v1.GraphDocument.groups:type_name -> tolo.graph.v1.NodeGroup
-	12, // 2: tolo.graph.v1.GraphDocument.edges:type_name -> tolo.graph.v1.GraphEdge
-	0,  // 3: tolo.graph.v1.GraphNode.node_type:type_name -> tolo.graph.v1.NodeType
-	52, // 4: tolo.graph.v1.GraphNode.labels:type_name -> tolo.graph.v1.GraphNode.LabelsEntry
-	11, // 5: tolo.graph.v1.GraphNode.layout:type_name -> tolo.graph.v1.Layout
-	53, // 6: tolo.graph.v1.NodeGroup.labels:type_name -> tolo.graph.v1.NodeGroup.LabelsEntry
-	11, // 7: tolo.graph.v1.NodeGroup.layout:type_name -> tolo.graph.v1.Layout
-	1,  // 8: tolo.graph.v1.GraphEdge.direction:type_name -> tolo.graph.v1.EdgeDirection
-	8,  // 9: tolo.graph.v1.SaveGraphRequest.document:type_name -> tolo.graph.v1.GraphDocument
-	15, // 10: tolo.graph.v1.GraphViolations.violations:type_name -> tolo.graph.v1.GraphViolation
-	2,  // 11: tolo.graph.v1.GraphViolation.kind:type_name -> tolo.graph.v1.ViolationKind
-	3,  // 12: tolo.graph.v1.GraphViolation.element_kind:type_name -> tolo.graph.v1.ElementKind
-	60, // 13: tolo.graph.v1.ObservationPointMapping.anchor:type_name -> tolo.kernel.v1.GraphAnchor
-	16, // 14: tolo.graph.v1.MapObservationPointRequest.mapping:type_name -> tolo.graph.v1.ObservationPointMapping
-	16, // 15: tolo.graph.v1.MapObservationPointResponse.mapping:type_name -> tolo.graph.v1.ObservationPointMapping
-	7,  // 16: tolo.graph.v1.MapObservationPointResponse.meta:type_name -> tolo.graph.v1.GraphMeta
-	60, // 17: tolo.graph.v1.QrLocation.anchor:type_name -> tolo.kernel.v1.GraphAnchor
-	19, // 18: tolo.graph.v1.AddQrLocationRequest.qr_location:type_name -> tolo.graph.v1.QrLocation
-	19, // 19: tolo.graph.v1.AddQrLocationResponse.qr_location:type_name -> tolo.graph.v1.QrLocation
-	7,  // 20: tolo.graph.v1.AddQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
-	19, // 21: tolo.graph.v1.UpdateQrLocationRequest.qr_location:type_name -> tolo.graph.v1.QrLocation
-	19, // 22: tolo.graph.v1.UpdateQrLocationResponse.qr_location:type_name -> tolo.graph.v1.QrLocation
-	7,  // 23: tolo.graph.v1.UpdateQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
-	7,  // 24: tolo.graph.v1.RemoveQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
-	19, // 25: tolo.graph.v1.GetQrLocationsResponse.qr_locations:type_name -> tolo.graph.v1.QrLocation
-	7,  // 26: tolo.graph.v1.GetGraphResponse.meta:type_name -> tolo.graph.v1.GraphMeta
-	8,  // 27: tolo.graph.v1.GetGraphResponse.document:type_name -> tolo.graph.v1.GraphDocument
-	16, // 28: tolo.graph.v1.GetGraphResponse.observation_point_mappings:type_name -> tolo.graph.v1.ObservationPointMapping
-	19, // 29: tolo.graph.v1.GetGraphResponse.qr_locations:type_name -> tolo.graph.v1.QrLocation
-	30, // 30: tolo.graph.v1.GetGraphResponse.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
-	31, // 31: tolo.graph.v1.GuideMapLayout.groups:type_name -> tolo.graph.v1.GuideMapGroup
-	32, // 32: tolo.graph.v1.GuideMapLayout.objects:type_name -> tolo.graph.v1.GuideMapObject
-	48, // 33: tolo.graph.v1.GuideMapObject.title:type_name -> tolo.graph.v1.LocalizedText
-	48, // 34: tolo.graph.v1.GuideMapObject.description:type_name -> tolo.graph.v1.LocalizedText
-	34, // 35: tolo.graph.v1.GuideMapObject.place:type_name -> tolo.graph.v1.GuideMapPlace
-	36, // 36: tolo.graph.v1.GuideMapObject.line:type_name -> tolo.graph.v1.GuideMapLine
-	37, // 37: tolo.graph.v1.GuideMapObject.area:type_name -> tolo.graph.v1.GuideMapArea
-	38, // 38: tolo.graph.v1.GuideMapObject.text:type_name -> tolo.graph.v1.GuideMapText
-	33, // 39: tolo.graph.v1.GuideMapPlace.center:type_name -> tolo.graph.v1.GuideMapPosition
-	4,  // 40: tolo.graph.v1.GuideMapPlace.shape:type_name -> tolo.graph.v1.GuideMapPlaceShape
-	35, // 41: tolo.graph.v1.GuideMapPlace.connector:type_name -> tolo.graph.v1.GuideMapConnector
-	5,  // 42: tolo.graph.v1.GuideMapConnector.type:type_name -> tolo.graph.v1.GuideMapConnectorType
-	6,  // 43: tolo.graph.v1.GuideMapConnector.direction:type_name -> tolo.graph.v1.GuideMapConnectorDirection
-	33, // 44: tolo.graph.v1.GuideMapLine.points:type_name -> tolo.graph.v1.GuideMapPosition
-	33, // 45: tolo.graph.v1.GuideMapArea.points:type_name -> tolo.graph.v1.GuideMapPosition
-	33, // 46: tolo.graph.v1.GuideMapText.position:type_name -> tolo.graph.v1.GuideMapPosition
-	30, // 47: tolo.graph.v1.SaveGuideMapLayoutRequest.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
-	30, // 48: tolo.graph.v1.GetGuideMapLayoutResponse.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
-	54, // 49: tolo.graph.v1.GetGuideMapLayoutResponse.point_labels:type_name -> tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry
-	55, // 50: tolo.graph.v1.GetGuideMapLayoutResponse.group_labels:type_name -> tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry
-	16, // 51: tolo.graph.v1.GetMappingsResponse.mappings:type_name -> tolo.graph.v1.ObservationPointMapping
-	56, // 52: tolo.graph.v1.GetDisplayNamesResponse.display_names:type_name -> tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry
-	57, // 53: tolo.graph.v1.GetDisplayNamesResponse.route_display_names:type_name -> tolo.graph.v1.GetDisplayNamesResponse.RouteDisplayNamesEntry
-	58, // 54: tolo.graph.v1.GetDisplayNamesResponse.route_endpoints:type_name -> tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry
-	59, // 55: tolo.graph.v1.LocalizedText.texts:type_name -> tolo.graph.v1.LocalizedText.TextsEntry
-	48, // 56: tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry.value:type_name -> tolo.graph.v1.LocalizedText
-	48, // 57: tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry.value:type_name -> tolo.graph.v1.LocalizedText
-	48, // 58: tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry.value:type_name -> tolo.graph.v1.LocalizedText
-	49, // 59: tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry.value:type_name -> tolo.graph.v1.RouteEndpoints
-	13, // 60: tolo.graph.v1.GraphAuthoringService.SaveGraph:input_type -> tolo.graph.v1.SaveGraphRequest
-	17, // 61: tolo.graph.v1.GraphAuthoringService.MapObservationPoint:input_type -> tolo.graph.v1.MapObservationPointRequest
-	20, // 62: tolo.graph.v1.GraphAuthoringService.AddQrLocation:input_type -> tolo.graph.v1.AddQrLocationRequest
-	22, // 63: tolo.graph.v1.GraphAuthoringService.UpdateQrLocation:input_type -> tolo.graph.v1.UpdateQrLocationRequest
-	24, // 64: tolo.graph.v1.GraphAuthoringService.RemoveQrLocation:input_type -> tolo.graph.v1.RemoveQrLocationRequest
-	39, // 65: tolo.graph.v1.GraphAuthoringService.SaveGuideMapLayout:input_type -> tolo.graph.v1.SaveGuideMapLayoutRequest
-	28, // 66: tolo.graph.v1.GraphAuthoringService.GetGraph:input_type -> tolo.graph.v1.GetGraphRequest
-	42, // 67: tolo.graph.v1.GraphAuthoringService.PublishRevision:input_type -> tolo.graph.v1.PublishRevisionRequest
-	43, // 68: tolo.graph.v1.GraphSupplyService.GetCurrentRevision:input_type -> tolo.graph.v1.GetCurrentRevisionRequest
-	44, // 69: tolo.graph.v1.GraphSupplyService.GetObservationPointMappings:input_type -> tolo.graph.v1.GetMappingsRequest
-	46, // 70: tolo.graph.v1.GraphSupplyService.GetDisplayNames:input_type -> tolo.graph.v1.GetDisplayNamesRequest
-	50, // 71: tolo.graph.v1.GraphSupplyService.GetGatePoints:input_type -> tolo.graph.v1.GetGatePointsRequest
-	26, // 72: tolo.graph.v1.GraphSupplyService.GetQrLocations:input_type -> tolo.graph.v1.GetQrLocationsRequest
-	40, // 73: tolo.graph.v1.GraphSupplyService.GetGuideMapLayout:input_type -> tolo.graph.v1.GetGuideMapLayoutRequest
-	7,  // 74: tolo.graph.v1.GraphAuthoringService.SaveGraph:output_type -> tolo.graph.v1.GraphMeta
-	18, // 75: tolo.graph.v1.GraphAuthoringService.MapObservationPoint:output_type -> tolo.graph.v1.MapObservationPointResponse
-	21, // 76: tolo.graph.v1.GraphAuthoringService.AddQrLocation:output_type -> tolo.graph.v1.AddQrLocationResponse
-	23, // 77: tolo.graph.v1.GraphAuthoringService.UpdateQrLocation:output_type -> tolo.graph.v1.UpdateQrLocationResponse
-	25, // 78: tolo.graph.v1.GraphAuthoringService.RemoveQrLocation:output_type -> tolo.graph.v1.RemoveQrLocationResponse
-	7,  // 79: tolo.graph.v1.GraphAuthoringService.SaveGuideMapLayout:output_type -> tolo.graph.v1.GraphMeta
-	29, // 80: tolo.graph.v1.GraphAuthoringService.GetGraph:output_type -> tolo.graph.v1.GetGraphResponse
-	7,  // 81: tolo.graph.v1.GraphAuthoringService.PublishRevision:output_type -> tolo.graph.v1.GraphMeta
-	61, // 82: tolo.graph.v1.GraphSupplyService.GetCurrentRevision:output_type -> tolo.kernel.v1.Graph
-	45, // 83: tolo.graph.v1.GraphSupplyService.GetObservationPointMappings:output_type -> tolo.graph.v1.GetMappingsResponse
-	47, // 84: tolo.graph.v1.GraphSupplyService.GetDisplayNames:output_type -> tolo.graph.v1.GetDisplayNamesResponse
-	51, // 85: tolo.graph.v1.GraphSupplyService.GetGatePoints:output_type -> tolo.graph.v1.GetGatePointsResponse
-	27, // 86: tolo.graph.v1.GraphSupplyService.GetQrLocations:output_type -> tolo.graph.v1.GetQrLocationsResponse
-	41, // 87: tolo.graph.v1.GraphSupplyService.GetGuideMapLayout:output_type -> tolo.graph.v1.GetGuideMapLayoutResponse
-	74, // [74:88] is the sub-list for method output_type
-	60, // [60:74] is the sub-list for method input_type
-	60, // [60:60] is the sub-list for extension type_name
-	60, // [60:60] is the sub-list for extension extendee
-	0,  // [0:60] is the sub-list for field type_name
+	10, // 0: tolo.graph.v1.GraphDocument.nodes:type_name -> tolo.graph.v1.GraphNode
+	11, // 1: tolo.graph.v1.GraphDocument.groups:type_name -> tolo.graph.v1.NodeGroup
+	13, // 2: tolo.graph.v1.GraphDocument.edges:type_name -> tolo.graph.v1.GraphEdge
+	9,  // 3: tolo.graph.v1.GraphDocument.gates:type_name -> tolo.graph.v1.GateDesignation
+	0,  // 4: tolo.graph.v1.GraphNode.node_type:type_name -> tolo.graph.v1.NodeType
+	55, // 5: tolo.graph.v1.GraphNode.labels:type_name -> tolo.graph.v1.GraphNode.LabelsEntry
+	12, // 6: tolo.graph.v1.GraphNode.layout:type_name -> tolo.graph.v1.Layout
+	56, // 7: tolo.graph.v1.NodeGroup.labels:type_name -> tolo.graph.v1.NodeGroup.LabelsEntry
+	12, // 8: tolo.graph.v1.NodeGroup.layout:type_name -> tolo.graph.v1.Layout
+	1,  // 9: tolo.graph.v1.GraphEdge.direction:type_name -> tolo.graph.v1.EdgeDirection
+	8,  // 10: tolo.graph.v1.SaveGraphRequest.document:type_name -> tolo.graph.v1.GraphDocument
+	16, // 11: tolo.graph.v1.GraphViolations.violations:type_name -> tolo.graph.v1.GraphViolation
+	2,  // 12: tolo.graph.v1.GraphViolation.kind:type_name -> tolo.graph.v1.ViolationKind
+	3,  // 13: tolo.graph.v1.GraphViolation.element_kind:type_name -> tolo.graph.v1.ElementKind
+	63, // 14: tolo.graph.v1.ObservationPointMapping.anchor:type_name -> tolo.kernel.v1.GraphAnchor
+	17, // 15: tolo.graph.v1.MapObservationPointRequest.mapping:type_name -> tolo.graph.v1.ObservationPointMapping
+	17, // 16: tolo.graph.v1.MapObservationPointResponse.mapping:type_name -> tolo.graph.v1.ObservationPointMapping
+	7,  // 17: tolo.graph.v1.MapObservationPointResponse.meta:type_name -> tolo.graph.v1.GraphMeta
+	63, // 18: tolo.graph.v1.QrLocation.anchor:type_name -> tolo.kernel.v1.GraphAnchor
+	20, // 19: tolo.graph.v1.AddQrLocationRequest.qr_location:type_name -> tolo.graph.v1.QrLocation
+	20, // 20: tolo.graph.v1.AddQrLocationResponse.qr_location:type_name -> tolo.graph.v1.QrLocation
+	7,  // 21: tolo.graph.v1.AddQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
+	20, // 22: tolo.graph.v1.UpdateQrLocationRequest.qr_location:type_name -> tolo.graph.v1.QrLocation
+	20, // 23: tolo.graph.v1.UpdateQrLocationResponse.qr_location:type_name -> tolo.graph.v1.QrLocation
+	7,  // 24: tolo.graph.v1.UpdateQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
+	7,  // 25: tolo.graph.v1.RemoveQrLocationResponse.meta:type_name -> tolo.graph.v1.GraphMeta
+	20, // 26: tolo.graph.v1.GetQrLocationsResponse.qr_locations:type_name -> tolo.graph.v1.QrLocation
+	7,  // 27: tolo.graph.v1.GetGraphResponse.meta:type_name -> tolo.graph.v1.GraphMeta
+	8,  // 28: tolo.graph.v1.GetGraphResponse.document:type_name -> tolo.graph.v1.GraphDocument
+	17, // 29: tolo.graph.v1.GetGraphResponse.observation_point_mappings:type_name -> tolo.graph.v1.ObservationPointMapping
+	20, // 30: tolo.graph.v1.GetGraphResponse.qr_locations:type_name -> tolo.graph.v1.QrLocation
+	33, // 31: tolo.graph.v1.GetGraphResponse.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
+	8,  // 32: tolo.graph.v1.GetPublishedGraphResponse.document:type_name -> tolo.graph.v1.GraphDocument
+	34, // 33: tolo.graph.v1.GuideMapLayout.groups:type_name -> tolo.graph.v1.GuideMapGroup
+	35, // 34: tolo.graph.v1.GuideMapLayout.objects:type_name -> tolo.graph.v1.GuideMapObject
+	51, // 35: tolo.graph.v1.GuideMapObject.title:type_name -> tolo.graph.v1.LocalizedText
+	51, // 36: tolo.graph.v1.GuideMapObject.description:type_name -> tolo.graph.v1.LocalizedText
+	37, // 37: tolo.graph.v1.GuideMapObject.place:type_name -> tolo.graph.v1.GuideMapPlace
+	39, // 38: tolo.graph.v1.GuideMapObject.line:type_name -> tolo.graph.v1.GuideMapLine
+	40, // 39: tolo.graph.v1.GuideMapObject.area:type_name -> tolo.graph.v1.GuideMapArea
+	41, // 40: tolo.graph.v1.GuideMapObject.text:type_name -> tolo.graph.v1.GuideMapText
+	36, // 41: tolo.graph.v1.GuideMapPlace.center:type_name -> tolo.graph.v1.GuideMapPosition
+	4,  // 42: tolo.graph.v1.GuideMapPlace.shape:type_name -> tolo.graph.v1.GuideMapPlaceShape
+	38, // 43: tolo.graph.v1.GuideMapPlace.connector:type_name -> tolo.graph.v1.GuideMapConnector
+	5,  // 44: tolo.graph.v1.GuideMapConnector.type:type_name -> tolo.graph.v1.GuideMapConnectorType
+	6,  // 45: tolo.graph.v1.GuideMapConnector.direction:type_name -> tolo.graph.v1.GuideMapConnectorDirection
+	36, // 46: tolo.graph.v1.GuideMapLine.points:type_name -> tolo.graph.v1.GuideMapPosition
+	36, // 47: tolo.graph.v1.GuideMapArea.points:type_name -> tolo.graph.v1.GuideMapPosition
+	36, // 48: tolo.graph.v1.GuideMapText.position:type_name -> tolo.graph.v1.GuideMapPosition
+	33, // 49: tolo.graph.v1.SaveGuideMapLayoutRequest.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
+	33, // 50: tolo.graph.v1.GetGuideMapLayoutResponse.guide_map_layout:type_name -> tolo.graph.v1.GuideMapLayout
+	57, // 51: tolo.graph.v1.GetGuideMapLayoutResponse.point_labels:type_name -> tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry
+	58, // 52: tolo.graph.v1.GetGuideMapLayoutResponse.group_labels:type_name -> tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry
+	17, // 53: tolo.graph.v1.GetMappingsResponse.mappings:type_name -> tolo.graph.v1.ObservationPointMapping
+	59, // 54: tolo.graph.v1.GetDisplayNamesResponse.display_names:type_name -> tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry
+	60, // 55: tolo.graph.v1.GetDisplayNamesResponse.route_display_names:type_name -> tolo.graph.v1.GetDisplayNamesResponse.RouteDisplayNamesEntry
+	61, // 56: tolo.graph.v1.GetDisplayNamesResponse.route_endpoints:type_name -> tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry
+	62, // 57: tolo.graph.v1.LocalizedText.texts:type_name -> tolo.graph.v1.LocalizedText.TextsEntry
+	51, // 58: tolo.graph.v1.GetGuideMapLayoutResponse.PointLabelsEntry.value:type_name -> tolo.graph.v1.LocalizedText
+	51, // 59: tolo.graph.v1.GetGuideMapLayoutResponse.GroupLabelsEntry.value:type_name -> tolo.graph.v1.LocalizedText
+	51, // 60: tolo.graph.v1.GetDisplayNamesResponse.DisplayNamesEntry.value:type_name -> tolo.graph.v1.LocalizedText
+	52, // 61: tolo.graph.v1.GetDisplayNamesResponse.RouteEndpointsEntry.value:type_name -> tolo.graph.v1.RouteEndpoints
+	14, // 62: tolo.graph.v1.GraphAuthoringService.SaveGraph:input_type -> tolo.graph.v1.SaveGraphRequest
+	18, // 63: tolo.graph.v1.GraphAuthoringService.MapObservationPoint:input_type -> tolo.graph.v1.MapObservationPointRequest
+	21, // 64: tolo.graph.v1.GraphAuthoringService.AddQrLocation:input_type -> tolo.graph.v1.AddQrLocationRequest
+	23, // 65: tolo.graph.v1.GraphAuthoringService.UpdateQrLocation:input_type -> tolo.graph.v1.UpdateQrLocationRequest
+	25, // 66: tolo.graph.v1.GraphAuthoringService.RemoveQrLocation:input_type -> tolo.graph.v1.RemoveQrLocationRequest
+	42, // 67: tolo.graph.v1.GraphAuthoringService.SaveGuideMapLayout:input_type -> tolo.graph.v1.SaveGuideMapLayoutRequest
+	29, // 68: tolo.graph.v1.GraphAuthoringService.GetGraph:input_type -> tolo.graph.v1.GetGraphRequest
+	45, // 69: tolo.graph.v1.GraphAuthoringService.PublishRevision:input_type -> tolo.graph.v1.PublishRevisionRequest
+	31, // 70: tolo.graph.v1.GraphAuthoringService.GetPublishedGraph:input_type -> tolo.graph.v1.GetPublishedGraphRequest
+	46, // 71: tolo.graph.v1.GraphSupplyService.GetCurrentRevision:input_type -> tolo.graph.v1.GetCurrentRevisionRequest
+	47, // 72: tolo.graph.v1.GraphSupplyService.GetObservationPointMappings:input_type -> tolo.graph.v1.GetMappingsRequest
+	49, // 73: tolo.graph.v1.GraphSupplyService.GetDisplayNames:input_type -> tolo.graph.v1.GetDisplayNamesRequest
+	53, // 74: tolo.graph.v1.GraphSupplyService.GetGatePoints:input_type -> tolo.graph.v1.GetGatePointsRequest
+	27, // 75: tolo.graph.v1.GraphSupplyService.GetQrLocations:input_type -> tolo.graph.v1.GetQrLocationsRequest
+	43, // 76: tolo.graph.v1.GraphSupplyService.GetGuideMapLayout:input_type -> tolo.graph.v1.GetGuideMapLayoutRequest
+	7,  // 77: tolo.graph.v1.GraphAuthoringService.SaveGraph:output_type -> tolo.graph.v1.GraphMeta
+	19, // 78: tolo.graph.v1.GraphAuthoringService.MapObservationPoint:output_type -> tolo.graph.v1.MapObservationPointResponse
+	22, // 79: tolo.graph.v1.GraphAuthoringService.AddQrLocation:output_type -> tolo.graph.v1.AddQrLocationResponse
+	24, // 80: tolo.graph.v1.GraphAuthoringService.UpdateQrLocation:output_type -> tolo.graph.v1.UpdateQrLocationResponse
+	26, // 81: tolo.graph.v1.GraphAuthoringService.RemoveQrLocation:output_type -> tolo.graph.v1.RemoveQrLocationResponse
+	7,  // 82: tolo.graph.v1.GraphAuthoringService.SaveGuideMapLayout:output_type -> tolo.graph.v1.GraphMeta
+	30, // 83: tolo.graph.v1.GraphAuthoringService.GetGraph:output_type -> tolo.graph.v1.GetGraphResponse
+	7,  // 84: tolo.graph.v1.GraphAuthoringService.PublishRevision:output_type -> tolo.graph.v1.GraphMeta
+	32, // 85: tolo.graph.v1.GraphAuthoringService.GetPublishedGraph:output_type -> tolo.graph.v1.GetPublishedGraphResponse
+	64, // 86: tolo.graph.v1.GraphSupplyService.GetCurrentRevision:output_type -> tolo.kernel.v1.Graph
+	48, // 87: tolo.graph.v1.GraphSupplyService.GetObservationPointMappings:output_type -> tolo.graph.v1.GetMappingsResponse
+	50, // 88: tolo.graph.v1.GraphSupplyService.GetDisplayNames:output_type -> tolo.graph.v1.GetDisplayNamesResponse
+	54, // 89: tolo.graph.v1.GraphSupplyService.GetGatePoints:output_type -> tolo.graph.v1.GetGatePointsResponse
+	28, // 90: tolo.graph.v1.GraphSupplyService.GetQrLocations:output_type -> tolo.graph.v1.GetQrLocationsResponse
+	44, // 91: tolo.graph.v1.GraphSupplyService.GetGuideMapLayout:output_type -> tolo.graph.v1.GetGuideMapLayoutResponse
+	77, // [77:92] is the sub-list for method output_type
+	62, // [62:77] is the sub-list for method input_type
+	62, // [62:62] is the sub-list for extension type_name
+	62, // [62:62] is the sub-list for extension extendee
+	0,  // [0:62] is the sub-list for field type_name
 }
 
 func init() { file_tolo_graph_v1_graph_proto_init() }
@@ -3629,23 +3810,23 @@ func file_tolo_graph_v1_graph_proto_init() {
 	if File_tolo_graph_v1_graph_proto != nil {
 		return
 	}
-	file_tolo_graph_v1_graph_proto_msgTypes[3].OneofWrappers = []any{}
 	file_tolo_graph_v1_graph_proto_msgTypes[4].OneofWrappers = []any{}
 	file_tolo_graph_v1_graph_proto_msgTypes[5].OneofWrappers = []any{}
-	file_tolo_graph_v1_graph_proto_msgTypes[25].OneofWrappers = []any{
+	file_tolo_graph_v1_graph_proto_msgTypes[6].OneofWrappers = []any{}
+	file_tolo_graph_v1_graph_proto_msgTypes[28].OneofWrappers = []any{
 		(*GuideMapObject_Place)(nil),
 		(*GuideMapObject_Line)(nil),
 		(*GuideMapObject_Area)(nil),
 		(*GuideMapObject_Text)(nil),
 	}
-	file_tolo_graph_v1_graph_proto_msgTypes[27].OneofWrappers = []any{}
+	file_tolo_graph_v1_graph_proto_msgTypes[30].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tolo_graph_v1_graph_proto_rawDesc), len(file_tolo_graph_v1_graph_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   53,
+			NumMessages:   56,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
