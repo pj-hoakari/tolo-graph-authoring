@@ -33,6 +33,12 @@ package: `tolo.graph.v1`
 | GetGraph | 保存済みのグラフ文書と、下書きの観測点紐づけ・QR 設置箇所・案内マップレイアウト、版情報を返す。管理 UI の表示とエディタへの復元用。アーカイブ中のイベントでも読める。グラフを保存していないイベントは `not_found` | `event_access` + events.read | （参照のみ） |
 | PublishRevision | 保存済みのグラフ文書と下書きの配置・案内マップレイアウトをグラフ版として公開し、下流が消費可能にする。公開の条件を満たさない下書きは `failed_precondition`（「公開時の検証」） | `event_access` + events.manage（公開は下流の消費対象を変える書き込み操作） | GraphRevisionPublished |
 
+### 運用中の参照（スタッフアプリが使用）
+
+| RPC | 説明（ユビキタス言語） | 呼び出し元 | 認可 | 関連ドメインイベント |
+|---|---|---|---|---|
+| GetPublishedGraph | 現在のグラフ版のポイント・ルート・表示名・ゲート指定に、最新のレイアウトを重ねたグラフ文書を返す。スタッフアプリが会場図と配置替えの配置先の候補を組み立てるのに使う。組み立て方は「公開済みのグラフの参照」。アーカイブ中のイベントでも読める。公開済みの版がないイベントは `not_found`（ADR-0166） | スタッフアプリ | `event_access` + events.read | （参照のみ） |
+
 ### 供給（下流向け）
 
 | RPC | 説明（ユビキタス言語） | 呼び出し元 | 認可 | 関連ドメインイベント |
@@ -40,7 +46,7 @@ package: `tolo.graph.v1`
 | GetCurrentRevision | 現在のグラフ版を共有カーネルの Graph として返す | 観測 | サービス間（token_use=service） | （参照のみ） |
 | GetObservationPointMappings | 指定した版の観測点とグラフ要素の対応を返す（観測がスコア算出時に使用）。観測は GetCurrentRevision で得た `revision_id` を指定し、グラフと紐づけを同じ版からそろえる | 観測 | サービス間（token_use=service） | （参照のみ） |
 | GetDisplayNames | ポイントのラベル（言語コード別）・ルート表示名・ルート端点を返す。ゲスト向け表示の組み立てに使用 | Guest Service | サービス間（token_use=service） | （参照のみ） |
-| GetGatePoints | 設計時にゲート指定されたポイントの一覧を返す。観測が GateState の初期構築に使用 | 観測 | サービス間（token_use=service） | （参照のみ） |
+| GetGatePoints | 現在のグラフ版でゲートに指定されたポイントの一覧を返す。観測が GateState の初期構築に使用 | 観測 | サービス間（token_use=service） | （参照のみ） |
 | GetQrLocations | 指定した版の QR 設置箇所の一覧（名称・種類・グラフ要素参照）を返す。Guest Service が発行 URL の生成に使用し、観測が QR 方式の観測点として読み替える | Guest Service、観測 | サービス間（token_use=service） | （参照のみ） |
 | GetGuideMapLayout | 指定した版の案内マップレイアウトと、それが参照するポイントとグループの ID と言語コード別のラベルを返す。案内マップレイアウトが参照しないポイントとグループ、ルートは返さない。Guest Service が案内マップ（`GetGuideMap`）の読み取りモデルに使用（ADR-0110） | Guest Service | サービス間（token_use=service） | （参照のみ） |
 
@@ -50,7 +56,7 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 
 ## グラフ文書（GraphDocument）の構造
 
-グラフ文書はノード（ポイントになる要素と外部ポイント）・グループ（フロア等のレイアウト用まとまり）・エッジ（ルートになる要素と外部ポイントとの接続）を持つ。定義は「参考 proto 定義」の `GraphDocument` で定め、ここでは意味だけを述べる。
+グラフ文書はノード（ポイントになる要素と外部ポイント）・グループ（フロア等のレイアウト用まとまり）・エッジ（ルートになる要素と外部ポイントとの接続）・ゲート指定を持つ。定義は「参考 proto 定義」の `GraphDocument` で定め、ここでは意味だけを述べる。
 
 - ノード（`GraphNode`）: `node_id` はエディタ採番で文書内一意。公開後はそのまま `point_id` になる。`node_type` はポイント種別（目標／通過目標混在／通過専用）か外部ポイントを表す。`labels` は言語コード → 表示名（例 `{"ja": "入口", "en": "Entrance"}`）。`group_id` は所属グループ（任意）
 - 外部ポイント（`node_type` が `NODE_TYPE_EXTERNAL` のノード）: 会場の外を表す仮想的な点。入退出点を示すために置き、共有カーネルへは導出しない。エッジを短く引けるよう複数置いてよい。グループに属さず、外部ポイント同士をエッジで結ばない
@@ -58,8 +64,9 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - グループ（`NodeGroup`）: レイアウト用のまとまり（フロア等）。`group_id` は文書内一意。`parent_group_id` で親グループを指して入れ子にできる（任意）。`min_width`／`min_height` は、エディタが子要素に合わせて決める寸法の下限（任意）。グラフ構造へは影響しない
 - エッジ（`GraphEdge`）: `edge_id` はエディタ採番で文書内一意。公開後はそのまま `route_id` になる。端点はノードのみ（グループを端点にしない）。`direction` は一方通行（source→target）または両通行。`label` は表示名（任意）。外部ポイントを端点に持つエッジは入退出点の向きを表すだけで、ルートにならない
 - レイアウト（`Layout`）: エディタ上の位置と寸法。表示用途のみ。ポイントと外部ポイントは中心の座標、グループは左上の座標で表し、グループに属する要素の座標は親グループからの相対座標とする。サーバは送られた値をそのまま保存し、座標の意味を解釈しない。ゲスト向けの地図はエディタのレイアウトとは別の案内マップレイアウトで描く（ADR-0110）
+- ゲート指定（`GateDesignation`）: 設計時にポイントをゲートに指定する。`node_id` で外部ポイント以外のノードを指し、同じノードを2回指さない。ゲートの属性は `GateDesignation` へのフィールドの追加として足す。サービスレートと開閉は運用時の操作であり、ゲート指定には持たない（ADR-0166）
 
-ゲート指定・容量ヒント・入退出点の有効無効・エッジ表示名の多言語化は、`GraphDocument` への optional フィールドの追加として今後行う（フィールドの定義は実装フェーズで確定する）。追加までの導出の扱いは「共有カーネル Graph への導出」に示す。
+容量ヒント・入退出点の有効無効・エッジ表示名の多言語化は、`GraphDocument` への optional フィールドの追加として今後行う（フィールドの定義は実装フェーズで確定する）。追加までの導出の扱いは「共有カーネル Graph への導出」に示す。
 
 ### 保存時の構造検証
 
@@ -77,6 +84,8 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - 外部ポイントがエッジを1本以上持つ
 - グループが、所属するノードか子グループを1つ以上持つ
 - レイアウトの座標・寸法と `min_width`／`min_height` が有限の値である（NaN と無限大を含まない）
+- ゲート指定の `node_id` が文書内のノードを指し、そのノードが外部ポイントでない
+- 同じノードを指すゲート指定が2つ以上ない
 
 ルートを持たないポイント、どこにも結ばれない外部ポイント、要素のないグループ、自分自身へのエッジは、公開後に Flow Control や Operation など下流の中核の動作に影響する。このため、編集途中の下書きであっても保存時に拒否する。
 
@@ -84,7 +93,7 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 
 検証は最初の違反で止めず、文書内のすべての違反を集める。`invalid_argument` のエラーには、集めた違反を `GraphViolations` として Connect のエラー詳細に載せる。違反の並び順は契約に含めない。エラーのメッセージ文は人が読むためのもので、利用側は種類と ID をエラー詳細から読む。
 
-ID が空か重複する要素は、以降の検査の対象にしない（重複する ID は最初の要素だけを検査する）。文書内にないノードを端点に持つエッジも、以降の検査の対象にしない。種類や向きが UNSPECIFIED の要素、レイアウトが有限でない要素は、以降の検査を続ける。対象から外した要素が原因で別の要素に生じた違反（外したエッジしか持たないノードのルートの欠如など）も、そのまま違反として返す。
+ID が空か重複する要素は、以降の検査の対象にしない（重複する ID は最初の要素だけを検査する）。ゲート指定は `node_id` を ID とみなし、同じノードを指すものは最初のものだけを検査する。文書内にないノードを端点に持つエッジも、以降の検査の対象にしない。種類や向きが UNSPECIFIED の要素、レイアウトが有限でない要素は、以降の検査を続ける。対象から外した要素が原因で別の要素に生じた違反（外したエッジしか持たないノードのルートの欠如など）も、そのまま違反として返す。
 
 | 検査 | `kind` | `element_kind` | `element_id` | `related_ids` |
 |---|---|---|---|---|
@@ -108,6 +117,9 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 | 外部ポイントがエッジを持たない | `EXTERNAL_NODE_WITHOUT_EDGE` | `NODE` | 外部ポイント | なし |
 | 外部ポイント以外のノードがルートになるエッジを持たない | `NODE_WITHOUT_ROUTE` | `NODE` | ノード | なし |
 | グループが所属するノードも子グループも持たない | `GROUP_WITHOUT_MEMBERS` | `GROUP` | グループ | なし |
+| ゲート指定の `node_id` が文書内のノードを指さない | `MISSING_GATE_NODE` | `GATE` | ゲート指定の `node_id` | なし |
+| ゲート指定の `node_id` が外部ポイントを指す | `EXTERNAL_NODE_AS_GATE` | `GATE` | ゲート指定の `node_id` | なし |
+| 同じノードを指すゲート指定が2つ以上ある | `DUPLICATE_GATE` | `GATE` | ゲート指定の `node_id` | なし |
 
 `kind` の列は `VIOLATION_KIND_`、`element_kind` の列は `ELEMENT_KIND_` を省いて書く。
 
@@ -172,6 +184,7 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 | （入退出点の有効無効） | `boundary.active = true` で導出（有効無効のフィールドは今後追加。追加までは全入退出点を有効とみなす） |
 | `NODE_TYPE_EXTERNAL` のノード・外部ポイントを端点に持つエッジ | 導出しない（入退出点の向きにだけ反映する） |
 | `NodeGroup`・`Layout`・`group_id` | 導出しない（レイアウト情報。グラフ構造へ影響させない） |
+| `GateDesignation` | 導出しない（GetGatePoints で供給する） |
 | `GraphEdge`（外部ポイントを端点に持たないもの） | Route（`route_id` = `edge_id`、`source_node_id`→`from_point_id`、`target_node_id`→`to_point_id`） |
 | `EDGE_DIRECTION_ONE_WAY`／`EDGE_DIRECTION_BOTH_WAYS` | `DIRECTION_ATTRIBUTE_ONE_WAY`／`DIRECTION_ATTRIBUTE_BOTH_WAYS` |
 | （容量ヒント） | 未設定で導出（フィールドは今後追加） |
@@ -179,7 +192,24 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 - ポイント・ルートの識別子はエディタ採番の文書内識別子をそのまま用い、下流（観測・Flow・Line・Guest Service）も同じ識別子で参照する。識別子はイベントのグラフに閉じており、サーバ採番の公開 ID（16 文字 hex）の発番規約の対象外
 - 文書側の `NodeType`・`EdgeDirection` は編集の語彙、共有カーネルの `PointType`・`DirectionAttribute` は供給の語彙として別に定義する（文書スキーマの進化を共有カーネルから独立させる）。対応は上表で定める
 - 表示名を定めるのはノードの `labels`（言語コード別）とエッジの `label`。共有カーネルの Graph には含めず、GetDisplayNames で供給する
-- 設計時のゲート指定は本コンテキストが所有する（文書のフィールドとして今後追加）。共有カーネルの Graph には含めず（カーネルにゲートを持ち込まない不変条件の維持）、GetGatePoints で観測へ別途供給する。フィールドが追加されるまで GetGatePoints は空の一覧を返す
+- 設計時のゲート指定は本コンテキストが所有し、グラフ文書の `gates` で定める。共有カーネルの Graph には含めず（カーネルにゲートを持ち込まない不変条件の維持）、GetGatePoints で観測へ別途供給する。GetGatePoints は現在の版のゲート指定が指すポイントの ID を返す。ゲート指定のない版では空の一覧を返す
+
+## 公開済みのグラフの参照
+
+`GetPublishedGraph` は現在のグラフ版と最新のレイアウトから、`GraphDocument` の形の文書を組み立てて返す。レイアウトは版管理しないため、版に対応するレイアウトは残っていない。そこで、版の外に1つだけ保存した最新のレイアウトを版に重ねる（ADR-0166）。
+
+| 文書の要素 | 取り出し元 |
+|---|---|
+| ポイント（ID・種別）、ルート（ID・端点・向き）、ゲート指定 | 現在の版のカーネル |
+| ポイント・グループ・ルートの表示名 | 現在の版のラベル |
+| ポイントの座標とグループへの所属、グループ（親・最小寸法・座標）、外部ポイント、外部ポイントを端点に持つエッジ | 最新のレイアウト |
+
+- 最新のレイアウトのうち、版にないポイントの座標は返さない。版にないポイントと外部ポイントを結ぶエッジも返さず、どのエッジにも残らない外部ポイントも返さない
+- グループは最新のレイアウトにあるものをすべて返す。表示名は版から付けるため、公開した後に足したグループは表示名を持たない
+- 版にあって最新のレイアウトにないポイントは、グループに属さず、座標が 0 のポイントとして返す
+- 外部ポイントとのエッジは最新のレイアウトのものである。公開した後に下書きで入退出点の向きを変えると、返す文書の入退出点の向きは版と食い違う。公開し直すと一致する
+- 要素は種類ごとに ID 順に並べる
+- `revision_id` は現在の版の ID である。公開済みの版がないイベントは `not_found` とする
 
 ## 参考 proto 定義
 
@@ -197,6 +227,7 @@ service GraphAuthoringService {
   rpc SaveGuideMapLayout(SaveGuideMapLayoutRequest) returns (GraphMeta);
   rpc GetGraph(GetGraphRequest) returns (GetGraphResponse);
   rpc PublishRevision(PublishRevisionRequest) returns (GraphMeta);
+  rpc GetPublishedGraph(GetPublishedGraphRequest) returns (GetPublishedGraphResponse);
 }
 
 // 供給系: 公開版から消費者ごとに最適化した導出データを返す
@@ -223,6 +254,12 @@ message GraphDocument {
   repeated GraphNode nodes = 1;   // ポイントになる要素と外部ポイント
   repeated NodeGroup groups = 2;  // レイアウト用グループ（フロア等。グラフ構造へは影響しない）
   repeated GraphEdge edges = 3;   // ルートになる要素と外部ポイントとの接続
+  repeated GateDesignation gates = 4;  // 設計時のゲート指定（共有カーネルへは導出しない）
+}
+
+// ゲート指定: ポイントをゲートに指定する。ゲートの属性はフィールドの追加として足す
+message GateDesignation {
+  string node_id = 1;  // 外部ポイント以外のノード（GraphNode.node_id）。同じノードを2回指さない
 }
 
 // ノード: 外部ポイント以外は公開時に共有カーネルの Point へ導出される
@@ -321,6 +358,9 @@ enum ViolationKind {
   VIOLATION_KIND_POINT_WITHOUT_LABEL = 22;
   VIOLATION_KIND_TOO_MANY_POINTS = 23;
   VIOLATION_KIND_TOO_MANY_ROUTES = 24;
+  VIOLATION_KIND_MISSING_GATE_NODE = 25;
+  VIOLATION_KIND_EXTERNAL_NODE_AS_GATE = 26;
+  VIOLATION_KIND_DUPLICATE_GATE = 27;
 }
 
 enum ElementKind {
@@ -328,6 +368,7 @@ enum ElementKind {
   ELEMENT_KIND_NODE = 1;
   ELEMENT_KIND_GROUP = 2;
   ELEMENT_KIND_EDGE = 3;
+  ELEMENT_KIND_GATE = 4;  // element_id はゲート指定の node_id
 }
 
 // 観測点グラフ紐づけ（WebRTC での映像確認手順は対象外）
@@ -396,6 +437,15 @@ message GetGraphResponse {
   repeated ObservationPointMapping observation_point_mappings = 3;  // 下書きの紐づけ
   repeated QrLocation qr_locations = 4;                              // 下書きの QR 設置箇所
   GuideMapLayout guide_map_layout = 5;                               // 下書きの案内マップレイアウト（未保存なら未設定）
+}
+
+// スタッフアプリの会場図用。現在の版に最新のレイアウトを重ねた文書を返す（「公開済みのグラフの参照」）
+message GetPublishedGraphRequest {
+  string event_id = 1;
+}
+message GetPublishedGraphResponse {
+  string revision_id = 1;      // 現在の版
+  GraphDocument document = 2;  // 要素は種類ごとに ID 順
 }
 
 // 案内マップレイアウト: 案内マップエディタで作るゲスト向けの地図の描画情報（ADR-0110）
@@ -548,6 +598,7 @@ message RouteEndpoints {
 }
 
 // 設計時ゲート指定の供給（本コンテキストが所有。共有カーネルの Graph には含めない）
+// 現在の版のゲート指定が指すポイントの ID を返す
 message GetGatePointsRequest {
   string event_id = 1;
 }
@@ -569,18 +620,18 @@ message GetGatePointsResponse {
 - ゲート地点もポイントとして設計時にオーサリングする（開閉は運用時の操作であり、観測が OperateGate で直接受ける。Observation）
 - ルートの表示名（`GraphEdge.label`）は任意。未設定のルートはゲスト側が端点ポイント名から合成する（`route_endpoints` を併せて供給）
 - 保存した文書は3つの部分に分けて持つ
-  カーネルは入退出点の向きを含むポイントとルート、ラベルはポイント・グループ・ルートの表示名である
+  カーネルは入退出点の向きを含むポイントとルートとゲート指定、ラベルはポイント・グループ・ルートの表示名である
   レイアウトは座標と寸法、グループへの所属、グループの親と最小寸法、外部ポイント（表示名と座標を含む）、外部ポイントを端点に持つエッジ（向きと表示名を含む）である
 - グラフ版はカーネル・ラベル・配置（観測点紐づけ・QR 設置箇所）・案内マップレイアウトのスナップショット
-  版は、外部へ出る可能性があり、ある程度の頻度で変わる内容を管理する。配置は観測と Guest Service へ供給するため版に含める。案内マップレイアウトも Guest Service を通じてゲストに出るため版に含める（ADR-0110）。レイアウトは管理 UI の表示にだけ使い、外部へ出ないため版に含めない
+  版は、外部へ出る可能性があり、ある程度の頻度で変わる内容を管理する。配置は観測と Guest Service へ供給するため版に含める。案内マップレイアウトも Guest Service を通じてゲストに出るため版に含める（ADR-0110）。レイアウトは管理 UI のエディタとスタッフアプリの会場図の描画にだけ使い、下流のサービスへ渡さないため版に含めない
   PublishRevision で、下書きの文書（カーネルとラベル）と配置と案内マップレイアウトを同じトランザクションで写し、その全体を1版として公開する。下流は常に整合した現在版を消費する。公開済み版の内容（配置を含む）と導出結果は変更しない。差分供給は将来の最適化
   供給系の配置は公開済みの版から返し、`GetGraph` は下書きの配置を返す
-  レイアウトはイベントのグラフごとに版の外へ1つだけ保存し、保存のたびに上書きする。版管理せず、下流へも供給しない
+  レイアウトはイベントのグラフごとに版の外へ1つだけ保存し、保存のたびに上書きする。版管理せず、下流のサービスへも供給しない。スタッフアプリへは `GetPublishedGraph` で現在の版に重ねて返す
 - 版の同一性はカーネル・ラベル・配置・案内マップレイアウトの内容で判定する。配置は識別子まで含めて比べるため、QR 設置箇所を消して同じ内容で足し直すと ID が変わる（`qr_location_id` はサーバがランダムに採番する）
-  `draft_revision_id` は2段で求める。まず、カーネルとラベルの要素を ID 順に並べて直列化した内容のハッシュ（文書のハッシュ）を求め、下書きとともに保存する。次に、文書のハッシュと、配置を ID 順に並べて直列化した内容と、案内マップレイアウトを直列化した内容の SHA-256 を求め、その先頭 8 バイトを hex で表したものを ID とする。同じ内容は同じ ID になり、要素と配置の順序は ID に影響しない。`SaveGraph` は同じ文書の再保存に対して同じ `GraphMeta` を返す（冪等）
+  `draft_revision_id` は2段で求める。まず、カーネルとラベルの要素（ゲート指定を含む）を ID 順に並べて直列化した内容のハッシュ（文書のハッシュ）を求め、下書きとともに保存する。次に、文書のハッシュと、配置を ID 順に並べて直列化した内容と、案内マップレイアウトを直列化した内容の SHA-256 を求め、その先頭 8 バイトを hex で表したものを ID とする。同じ内容は同じ ID になり、要素と配置の順序は ID に影響しない。ゲート指定のない文書の ID は `gates` を足す前と同じになる。`SaveGraph` は同じ文書の再保存に対して同じ `GraphMeta` を返す（冪等）
   配置の編集は、保存してある文書のハッシュと編集後の配置から `draft_revision_id` を求め直し、応答の `GraphMeta` で返す
   レイアウトだけの変更は ID を変えない。要素の移動・寸法の変更・入れ子の付け替え、外部ポイントとのエッジを向きの同じ別の外部ポイントへ付け替えること、そのエッジの表示名の変更がこれに当たる。外部ポイントとの接続の追加・削除と向きの変更は、入退出点の向きが変わるため ID を変える
   `PublishRevision` は公開時点の `draft_revision_id` をそのまま `revision_id` とする。`draft_revision_id` と `revision_id` が異なるとき、公開版に対して未公開の編集がある（編集中）とみなす。配置だけ、または案内マップレイアウトだけを変えた下書きも編集中とみなす。編集後に公開版と同じ内容へ戻した下書きと、レイアウトだけを変えた下書きは編集中とみなさない
   同時編集の検出（後勝ちの防止）は本判定の対象外とする
 - イベントアーカイブ時はグラフ・紐づけを保持し、読み取り専用にする
-  編集系 RPC は `failed_precondition`、供給系 RPC（GetCurrentRevision 等）と GetGraph は継続。復元（EventUnarchived）で編集を再開できる
+  編集系 RPC は `failed_precondition`、供給系 RPC（GetCurrentRevision 等）と GetGraph、GetPublishedGraph は継続。復元（EventUnarchived）で編集を再開できる
