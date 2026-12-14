@@ -51,6 +51,9 @@ const (
 	// GraphAuthoringServicePublishRevisionProcedure is the procedure name of the
 	// GraphAuthoringService's PublishRevision RPC.
 	GraphAuthoringServicePublishRevisionProcedure = "/tolo.graph.v1.GraphAuthoringService/PublishRevision"
+	// GraphAuthoringServiceGetPublishedGraphProcedure is the procedure name of the
+	// GraphAuthoringService's GetPublishedGraph RPC.
+	GraphAuthoringServiceGetPublishedGraphProcedure = "/tolo.graph.v1.GraphAuthoringService/GetPublishedGraph"
 	// GraphSupplyServiceGetCurrentRevisionProcedure is the procedure name of the GraphSupplyService's
 	// GetCurrentRevision RPC.
 	GraphSupplyServiceGetCurrentRevisionProcedure = "/tolo.graph.v1.GraphSupplyService/GetCurrentRevision"
@@ -128,6 +131,13 @@ var (
 			Procedure:  GraphAuthoringServicePublishRevisionProcedure,
 		}
 	})
+	graphAuthoringServiceGetPublishedGraphSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tolo_graph_v1_graph_proto.Services().ByName("GraphAuthoringService").Methods().ByName("GetPublishedGraph"),
+			Procedure:  GraphAuthoringServiceGetPublishedGraphProcedure,
+		}
+	})
 )
 
 // GraphAuthoringServiceClient is a client for the tolo.graph.v1.GraphAuthoringService service.
@@ -140,6 +150,7 @@ type GraphAuthoringServiceClient interface {
 	SaveGuideMapLayout(context.Context, *v1.SaveGuideMapLayoutRequest) (*v1.GraphMeta, error)
 	GetGraph(context.Context, *v1.GetGraphRequest) (*v1.GetGraphResponse, error)
 	PublishRevision(context.Context, *v1.PublishRevisionRequest) (*v1.GraphMeta, error)
+	GetPublishedGraph(context.Context, *v1.GetPublishedGraphRequest) (*v1.GetPublishedGraphResponse, error)
 }
 
 // NewGraphAuthoringServiceClient constructs a client for the tolo.graph.v1.GraphAuthoringService
@@ -159,6 +170,7 @@ type GraphAuthoringServiceHandler interface {
 	SaveGuideMapLayout(context.Context, *v1.SaveGuideMapLayoutRequest) (*v1.GraphMeta, error)
 	GetGraph(context.Context, *v1.GetGraphRequest) (*v1.GetGraphResponse, error)
 	PublishRevision(context.Context, *v1.PublishRevisionRequest) (*v1.GraphMeta, error)
+	GetPublishedGraph(context.Context, *v1.GetPublishedGraphRequest) (*v1.GetPublishedGraphResponse, error)
 }
 
 // RegisterGraphAuthoringServiceHandler registers svc as the tolo.graph.v1.GraphAuthoringService
@@ -174,6 +186,7 @@ func RegisterGraphAuthoringServiceHandler(server *connect.Server, svc GraphAutho
 		connect.Method{Spec: graphAuthoringServiceSaveGuideMapLayoutSpec(), Handler: adapter.saveGuideMapLayout},
 		connect.Method{Spec: graphAuthoringServiceGetGraphSpec(), Handler: adapter.getGraph},
 		connect.Method{Spec: graphAuthoringServicePublishRevisionSpec(), Handler: adapter.publishRevision},
+		connect.Method{Spec: graphAuthoringServiceGetPublishedGraphSpec(), Handler: adapter.getPublishedGraph},
 	)
 }
 
@@ -210,6 +223,10 @@ func (UnimplementedGraphAuthoringServiceHandler) GetGraph(context.Context, *v1.G
 
 func (UnimplementedGraphAuthoringServiceHandler) PublishRevision(context.Context, *v1.PublishRevisionRequest) (*v1.GraphMeta, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tolo.graph.v1.GraphAuthoringService.PublishRevision is not implemented")
+}
+
+func (UnimplementedGraphAuthoringServiceHandler) GetPublishedGraph(context.Context, *v1.GetPublishedGraphRequest) (*v1.GetPublishedGraphResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tolo.graph.v1.GraphAuthoringService.GetPublishedGraph is not implemented")
 }
 
 type graphAuthoringServiceClient struct {
@@ -275,6 +292,14 @@ func (c *graphAuthoringServiceClient) GetGraph(ctx context.Context, req *v1.GetG
 func (c *graphAuthoringServiceClient) PublishRevision(ctx context.Context, req *v1.PublishRevisionRequest) (*v1.GraphMeta, error) {
 	var res v1.GraphMeta
 	if err := c.client.CallUnary(ctx, graphAuthoringServicePublishRevisionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *graphAuthoringServiceClient) GetPublishedGraph(ctx context.Context, req *v1.GetPublishedGraphRequest) (*v1.GetPublishedGraphResponse, error) {
+	var res v1.GetPublishedGraphResponse
+	if err := c.client.CallUnary(ctx, graphAuthoringServiceGetPublishedGraphSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -372,6 +397,18 @@ func (h graphAuthoringServiceHandler) publishRevision(ctx context.Context, _ con
 		return err
 	}
 	res, err := h.svc.PublishRevision(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h graphAuthoringServiceHandler) getPublishedGraph(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPublishedGraphRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPublishedGraph(ctx, &req)
 	if err != nil {
 		return err
 	}

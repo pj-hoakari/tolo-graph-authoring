@@ -736,19 +736,96 @@ func TestGetDisplayNamesServesNonEmptyNamesAndAllRouteEndpointsOfCurrentRevision
 	}
 }
 
-func TestGetGatePointsServesEmptyListOfCurrentRevision(t *testing.T) {
+func TestGetGatePointsServesTheGatesOfCurrentRevision(t *testing.T) {
 	t.Parallel()
 
-	graphs := NewMockGraphRepository(gomock.NewController(t))
-	graphs.EXPECT().FindCurrentRevision(gomock.Any(), eventID).Return(publishedRevision(tenantID), nil)
+	for _, tc := range []struct {
+		name  string
+		gates []domain.GateDesignation
+		want  []string
+	}{
+		{"revision without gates", nil, []string{}},
+		{"revision with gates", []domain.GateDesignation{{NodeID: "n1"}, {NodeID: "n1-peer"}}, []string{"n1", "n1-peer"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-	got, err := application.NewGraphService(graphs, fakeTransactor{}, unconsultedEvents{t}).GetGatePoints(serviceContext("", ""), application.GetGatePointsInput{EventPublicID: eventID})
+			revision := publishedRevision(tenantID)
+			revision.Kernel.Gates = tc.gates
+
+			graphs := NewMockGraphRepository(gomock.NewController(t))
+			graphs.EXPECT().FindCurrentRevision(gomock.Any(), eventID).Return(revision, nil)
+
+			got, err := application.NewGraphService(graphs, fakeTransactor{}, unconsultedEvents{t}).GetGatePoints(serviceContext("", ""), application.GetGatePointsInput{EventPublicID: eventID})
+			if err != nil {
+				t.Fatalf("GetGatePoints() error = %v", err)
+			}
+
+			if want := (application.GatePoints{RevisionID: "0123456789abcdef", PointIDs: tc.want}); !reflect.DeepEqual(got, want) {
+				t.Errorf("GetGatePoints() = %#v, want %#v", got, want)
+			}
+		})
+	}
+}
+
+func TestGetPublishedGraphLaysTheCurrentLayoutOverTheCurrentRevision(t *testing.T) {
+	t.Parallel()
+
+	revision := publishedRevision(tenantID)
+	revision.Kernel.Gates = []domain.GateDesignation{{NodeID: "n1"}}
+	moved := document("n1")
+	moved.Nodes[0].Layout = domain.Layout{X: 12, Y: 34}
+	layout := moved.Parts().Layout
+
+	graphs := NewMockGraphRepository(gomock.NewController(t))
+	graphs.EXPECT().FindCurrentRevision(gomock.Any(), eventID).Return(revision, nil)
+	graphs.EXPECT().FindLayout(gomock.Any(), domain.GraphRef{TenantPublicID: tenantID, EventPublicID: eventID}).Return(layout, nil)
+
+	got, err := application.NewGraphService(graphs, fakeTransactor{}, unconsultedEvents{t}).GetPublishedGraph(eventContext(tenantID, eventID), application.GetPublishedGraphInput{EventPublicID: eventID})
 	if err != nil {
-		t.Fatalf("GetGatePoints() error = %v", err)
+		t.Fatalf("GetPublishedGraph() error = %v", err)
 	}
 
-	if want := (application.GatePoints{RevisionID: "0123456789abcdef", PointIDs: []string{}}); !reflect.DeepEqual(got, want) {
-		t.Errorf("GetGatePoints() = %#v, want %#v", got, want)
+	want := application.PublishedGraph{RevisionID: "0123456789abcdef", Document: revision.Document(layout)}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("GetPublishedGraph() = %+v, want %+v", got, want)
+	}
+
+	if got.Document.Nodes[0].Layout != (domain.Layout{X: 12, Y: 34}) || len(got.Document.Gates) != 1 {
+		t.Errorf("GetPublishedGraph() document = %+v, want the current layout and the published gates", got.Document)
+	}
+}
+
+func TestGetPublishedGraphRejectsUnservableRequest(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name     string
+		ctx      context.Context
+		eventID  string
+		revision domain.PublishedRevision
+		err      error
+		want     error
+	}{
+		{"missing event ID", eventContext(tenantID, eventID), "", domain.PublishedRevision{}, nil, application.ErrEventIDRequired},
+		{"no tenant claim", eventContext("", eventID), eventID, domain.PublishedRevision{}, nil, tenantctx.ErrMissing},
+		{"other event", eventContext(tenantID, "0123456789abcdef"), eventID, domain.PublishedRevision{}, nil, tenantctx.ErrEventMismatch},
+		{"unpublished event", eventContext(tenantID, eventID), eventID, domain.PublishedRevision{}, repository.ErrGraphNotFound, repository.ErrGraphNotFound},
+		{"revision of another tenant", eventContext(tenantID, eventID), eventID, publishedRevision("ffffffffffffffff"), nil, tenantctx.ErrMismatch},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			graphs := NewMockGraphRepository(gomock.NewController(t))
+			if tc.err != nil || tc.revision.TenantPublicID != "" {
+				graphs.EXPECT().FindCurrentRevision(gomock.Any(), eventID).Return(tc.revision, tc.err)
+			}
+
+			service := application.NewGraphService(graphs, fakeTransactor{}, unconsultedEvents{t})
+			if _, err := service.GetPublishedGraph(tc.ctx, application.GetPublishedGraphInput{EventPublicID: tc.eventID}); !errors.Is(err, tc.want) {
+				t.Errorf("GetPublishedGraph() error = %v, want %v", err, tc.want)
+			}
+		})
 	}
 }
 

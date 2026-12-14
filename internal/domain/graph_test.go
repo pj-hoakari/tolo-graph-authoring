@@ -154,7 +154,15 @@ func TestWithDraftRejectsStructurallyInvalidDocuments(t *testing.T) {
 		RelatedIDs  []string
 	}
 
-	node, group, edgeKind := domain.ElementKindNode, domain.ElementKindGroup, domain.ElementKindEdge
+	node, group, edgeKind, gate := domain.ElementKindNode, domain.ElementKindGroup, domain.ElementKindEdge, domain.ElementKindGate
+	gates := func(ids ...string) []domain.GateDesignation {
+		designations := make([]domain.GateDesignation, 0, len(ids))
+		for _, id := range ids {
+			designations = append(designations, domain.GateDesignation{NodeID: id})
+		}
+
+		return designations
+	}
 
 	for _, tc := range []struct {
 		name     string
@@ -186,6 +194,9 @@ func TestWithDraftRejectsStructurallyInvalidDocuments(t *testing.T) {
 		{"point linked only to an external node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b"), goal("c"), external("x")}, Edges: []domain.Edge{edge("e", "a", "b"), edge("in", "x", "c")}}, []violation{{domain.ViolationKindNodeWithoutRoute, node, "c", nil}}},
 		{"unconnected external node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b"), external("x")}, Edges: []domain.Edge{edge("e", "a", "b")}}, []violation{{domain.ViolationKindExternalNodeWithoutEdge, node, "x", nil}}},
 		{"empty group", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Groups: []domain.Group{{ID: "g"}}, Edges: []domain.Edge{edge("e", "a", "b")}}, []violation{{domain.ViolationKindGroupWithoutMembers, group, "g", nil}}},
+		{"gate on a missing node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{edge("e", "a", "b")}, Gates: gates("a", "z", "")}, []violation{{domain.ViolationKindMissingGateNode, gate, "z", nil}, {domain.ViolationKindMissingGateNode, gate, "", nil}}},
+		{"gate on an external node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b"), external("x")}, Edges: []domain.Edge{edge("e", "a", "b"), edge("in", "x", "a")}, Gates: gates("x")}, []violation{{domain.ViolationKindExternalNodeAsGate, gate, "x", nil}}},
+		{"node designated as a gate twice", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{edge("e", "a", "b")}, Gates: gates("a", "b", "a", "z", "z")}, []violation{{domain.ViolationKindDuplicateGate, gate, "a", nil}, {domain.ViolationKindMissingGateNode, gate, "z", nil}, {domain.ViolationKindDuplicateGate, gate, "z", nil}}},
 		{"group containing only an empty child group", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Groups: []domain.Group{{ID: "outer"}, {ID: "inner", ParentGroupID: "outer"}}, Edges: []domain.Edge{edge("e", "a", "b")}}, []violation{{domain.ViolationKindGroupWithoutMembers, group, "inner", nil}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -289,6 +300,7 @@ func TestDraftRevisionIDFollowsKernelAndLabels(t *testing.T) {
 		{"point renamed", func(d *domain.GraphDocument) { d.Nodes[0].Labels = map[string]string{"ja": "大舞台"} }},
 		{"group renamed", func(d *domain.GraphDocument) { d.Groups[0].Labels = map[string]string{"ja": "大ホール"} }},
 		{"route renamed", func(d *domain.GraphDocument) { d.Edges[0].Label = ptr("廊下") }},
+		{"gate designated", func(d *domain.GraphDocument) { d.Gates = []domain.GateDesignation{{NodeID: "gate"}} }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -451,5 +463,113 @@ func TestVerifyPublishableAppliesTheGivenGraphSizeLimit(t *testing.T) {
 	if err := draft.VerifyPublishable(domain.GraphSizeLimit{Points: 20, Routes: 101}); !errors.As(err, &unpublishable) ||
 		len(unpublishable.Violations) != 1 || unpublishable.Violations[0].Kind != domain.ViolationKindTooManyPoints {
 		t.Errorf("VerifyPublishable() error = %v, want only too many points", err)
+	}
+}
+
+func TestDraftRevisionIDOfADocumentWithoutGatesIgnoresAnEmptyGateList(t *testing.T) {
+	t.Parallel()
+
+	document := venue()
+	document.Gates = []domain.GateDesignation{}
+
+	if got, want := newGraph(t, document).DraftRevisionID(), newGraph(t, venue()).DraftRevisionID(); got != want {
+		t.Errorf("DraftRevisionID() with an empty gate list = %q, want %q", got, want)
+	}
+}
+
+func TestGatesSurviveThePartsAndServeTheGatePointsOfTheRevision(t *testing.T) {
+	t.Parallel()
+
+	document := venue()
+	document.Gates = []domain.GateDesignation{{NodeID: "lobby"}, {NodeID: "gate"}}
+	want := []domain.GateDesignation{{NodeID: "gate"}, {NodeID: "lobby"}}
+
+	graph := newGraph(t, document)
+	if got := graph.Draft().Gates; !reflect.DeepEqual(got, want) {
+		t.Errorf("Draft().Gates = %v, want %v", got, want)
+	}
+
+	restored, err := domain.RestoreGraph(graph.TenantPublicID(), graph.EventPublicID(), graph.DraftParts(), domain.Placements{}, "")
+	if err != nil {
+		t.Fatalf("RestoreGraph() error = %v", err)
+	}
+
+	if got := restored.Draft().Gates; !reflect.DeepEqual(got, want) {
+		t.Errorf("Draft().Gates restored from parts = %v, want %v", got, want)
+	}
+
+	revision := domain.PublishedRevision{Kernel: graph.DraftParts().Kernel}
+	if got := revision.GatePointIDs(); !reflect.DeepEqual(got, []string{"gate", "lobby"}) {
+		t.Errorf("GatePointIDs() = %v, want [gate lobby]", got)
+	}
+
+	if got := revision.KernelGraph(); len(got.Points) != 3 || len(got.Routes) != 2 {
+		t.Errorf("KernelGraph() = %+v, want the points and routes only", got)
+	}
+}
+
+func TestPublishedDocumentLaysTheCurrentLayoutOverTheRevision(t *testing.T) {
+	t.Parallel()
+
+	published := venue()
+	published.Gates = []domain.GateDesignation{{NodeID: "gate"}}
+	parts := published.Parts()
+	revision := domain.PublishedRevision{RevisionID: "0123456789abcdef", Kernel: parts.Kernel, Labels: parts.Labels}
+
+	draft := venue()
+	draft.Nodes = slices.DeleteFunc(draft.Nodes, func(n domain.Node) bool { return n.ID == "lobby" || n.ID == "north" })
+	draft.Edges = slices.DeleteFunc(draft.Edges, func(e domain.Edge) bool { return e.ID == "exit" || e.ID == "aisle" })
+	draft.Nodes[0].Layout = domain.Layout{X: 99, Y: 98}
+	draft.Nodes = append(draft.Nodes,
+		domain.Node{ID: "kiosk", Type: domain.NodeTypeGoal, Layout: domain.Layout{X: 7, Y: 7}},
+		domain.Node{ID: "west", Type: domain.NodeTypeExternal, Layout: domain.Layout{X: -9, Y: 0}},
+	)
+	draft.Edges = append(draft.Edges, domain.Edge{ID: "side", SourceNodeID: "west", TargetNodeID: "kiosk", Direction: domain.EdgeDirectionOneWay})
+	draft.Groups = append(draft.Groups, domain.Group{ID: "annex", Labels: map[string]string{"ja": "別館"}})
+
+	got := revision.Document(draft.Parts().Layout)
+
+	ids := func(n int, id func(int) string) []string {
+		out := make([]string, n)
+		for i := range n {
+			out[i] = id(i)
+		}
+
+		return out
+	}
+
+	if nodes := ids(len(got.Nodes), func(i int) string { return got.Nodes[i].ID }); !reflect.DeepEqual(nodes, []string{"gate", "lobby", "south", "stage"}) {
+		t.Errorf("Document() nodes = %v, want the published points and the externals still linked to them", nodes)
+	}
+
+	if edges := ids(len(got.Edges), func(i int) string { return got.Edges[i].ID }); !reflect.DeepEqual(edges, []string{"aisle", "entry", "walk"}) {
+		t.Errorf("Document() edges = %v, want the published routes and the external edges to published points", edges)
+	}
+
+	if groups := ids(len(got.Groups), func(i int) string { return got.Groups[i].ID }); !reflect.DeepEqual(groups, []string{"annex", "floor", "hall"}) {
+		t.Errorf("Document() groups = %v, want every group of the current layout", groups)
+	}
+
+	for _, group := range got.Groups {
+		if group.ID == "annex" && group.Labels != nil {
+			t.Errorf("Document() labels of a group added after publishing = %v, want none", group.Labels)
+		}
+	}
+
+	for _, node := range got.Nodes {
+		switch node.ID {
+		case "stage":
+			if node.Layout != (domain.Layout{X: 99, Y: 98}) || node.GroupID != "hall" || node.Labels["ja"] != "舞台" {
+				t.Errorf("Document() stage = %+v, want the current layout with the published labels", node)
+			}
+		case "lobby":
+			if node.Layout != (domain.Layout{}) || node.GroupID != "" || node.Type != domain.NodeTypeGoalTransitMixed {
+				t.Errorf("Document() lobby = %+v, want a published point without layout", node)
+			}
+		}
+	}
+
+	if !reflect.DeepEqual(got.Gates, []domain.GateDesignation{{NodeID: "gate"}}) {
+		t.Errorf("Document() gates = %v, want the published gates", got.Gates)
 	}
 }

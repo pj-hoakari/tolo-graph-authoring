@@ -177,6 +177,19 @@ type GetGatePointsUseCase interface {
 	GetGatePoints(context.Context, GetGatePointsInput) (GatePoints, error)
 }
 
+type GetPublishedGraphInput struct {
+	EventPublicID string
+}
+
+type PublishedGraph struct {
+	RevisionID string
+	Document   domain.GraphDocument
+}
+
+type GetPublishedGraphUseCase interface {
+	GetPublishedGraph(context.Context, GetPublishedGraphInput) (PublishedGraph, error)
+}
+
 type GraphSupplyUseCases interface {
 	GetCurrentRevisionUseCase
 	GetObservationPointMappingsUseCase
@@ -195,6 +208,7 @@ type GraphUseCases interface {
 	SaveGuideMapLayoutUseCase
 	PublishRevisionUseCase
 	GetGraphUseCase
+	GetPublishedGraphUseCase
 	GraphSupplyUseCases
 }
 
@@ -395,7 +409,33 @@ func (s *GraphService) GetGatePoints(ctx context.Context, input GetGatePointsInp
 		return GatePoints{}, err
 	}
 
-	return GatePoints{RevisionID: revision.RevisionID, PointIDs: []string{}}, nil
+	return GatePoints{RevisionID: revision.RevisionID, PointIDs: revision.GatePointIDs()}, nil
+}
+
+func (s *GraphService) GetPublishedGraph(ctx context.Context, input GetPublishedGraphInput) (PublishedGraph, error) {
+	if input.EventPublicID == "" {
+		return PublishedGraph{}, ErrEventIDRequired
+	}
+
+	if _, ok := tenantctx.TenantPublicIDFromContext(ctx); !ok {
+		return PublishedGraph{}, tenantctx.ErrMissing
+	}
+
+	if err := tenantctx.EnsureEvent(ctx, input.EventPublicID); err != nil {
+		return PublishedGraph{}, err
+	}
+
+	revision, err := s.currentRevision(ctx, input.EventPublicID)
+	if err != nil {
+		return PublishedGraph{}, err
+	}
+
+	layout, err := s.graphs.FindLayout(ctx, domain.GraphRef{TenantPublicID: revision.TenantPublicID, EventPublicID: revision.EventPublicID})
+	if err != nil {
+		return PublishedGraph{}, err
+	}
+
+	return PublishedGraph{RevisionID: revision.RevisionID, Document: revision.Document(layout)}, nil
 }
 
 func (s *GraphService) currentRevision(ctx context.Context, eventPublicID string) (domain.PublishedRevision, error) {

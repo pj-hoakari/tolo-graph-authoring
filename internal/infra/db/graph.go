@@ -266,6 +266,24 @@ func (r *PostgresGraphRepository) FindRevision(ctx context.Context, eventPublicI
 	return revision.publishedRevision(), nil
 }
 
+func (r *PostgresGraphRepository) FindLayout(ctx context.Context, graph domain.GraphRef) (domain.GraphLayout, error) {
+	var layout jsonColumn[domain.GraphLayout]
+
+	err := sqlx.GetContext(ctx, r.executor(ctx), &layout, `
+		SELECT layout FROM graph_layouts
+		WHERE event_public_id = $1 AND tenant_public_id = $2`,
+		graph.EventPublicID, graph.TenantPublicID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.GraphLayout{}, repository.ErrGraphNotFound
+	}
+
+	if err != nil {
+		return domain.GraphLayout{}, fmt.Errorf("find graph layout: %w", err)
+	}
+
+	return layout.value, nil
+}
+
 func requireRowWritten(result sql.Result, err error, operation string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", operation, err)

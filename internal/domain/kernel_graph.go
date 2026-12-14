@@ -112,3 +112,41 @@ func (r PublishedRevision) DisplayNames() DisplayNames {
 
 	return names
 }
+
+func (r PublishedRevision) GatePointIDs() []string {
+	ids := make([]string, 0, len(r.Kernel.Gates))
+	for _, gate := range r.Kernel.Gates {
+		ids = append(ids, gate.NodeID)
+	}
+
+	return ids
+}
+
+func (r PublishedRevision) Document(layout GraphLayout) GraphDocument {
+	published := make(map[string]bool, len(r.Kernel.Points))
+	for _, point := range r.Kernel.Points {
+		published[point.ID] = true
+	}
+
+	linked := make(map[string]bool)
+	edges := []Edge{}
+
+	for _, edge := range layout.ExternalEdges {
+		if published[edge.SourceNodeID] || published[edge.TargetNodeID] {
+			edges = append(edges, edge)
+			linked[edge.SourceNodeID], linked[edge.TargetNodeID] = true, true
+		}
+	}
+
+	externals := []ExternalNode{}
+
+	for _, node := range layout.Externals {
+		if linked[node.ID] {
+			externals = append(externals, node)
+		}
+	}
+
+	layout.Externals, layout.ExternalEdges = externals, edges
+
+	return GraphParts{Kernel: r.Kernel, Labels: r.Labels, Layout: layout}.Document()
+}
