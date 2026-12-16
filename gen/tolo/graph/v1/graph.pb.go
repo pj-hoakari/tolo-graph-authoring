@@ -130,34 +130,38 @@ func (EdgeDirection) EnumDescriptor() ([]byte, []int) {
 type ViolationKind int32
 
 const (
-	ViolationKind_VIOLATION_KIND_UNSPECIFIED                 ViolationKind = 0
-	ViolationKind_VIOLATION_KIND_EMPTY_NODE_ID               ViolationKind = 1
-	ViolationKind_VIOLATION_KIND_DUPLICATE_NODE_ID           ViolationKind = 2
-	ViolationKind_VIOLATION_KIND_NODE_WITHOUT_TYPE           ViolationKind = 3
-	ViolationKind_VIOLATION_KIND_NON_FINITE_NODE_LAYOUT      ViolationKind = 4
-	ViolationKind_VIOLATION_KIND_EMPTY_GROUP_ID              ViolationKind = 5
-	ViolationKind_VIOLATION_KIND_DUPLICATE_GROUP_ID          ViolationKind = 6
-	ViolationKind_VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT     ViolationKind = 7
-	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP      ViolationKind = 8
-	ViolationKind_VIOLATION_KIND_MISSING_GROUP               ViolationKind = 9
-	ViolationKind_VIOLATION_KIND_MISSING_PARENT_GROUP        ViolationKind = 10
-	ViolationKind_VIOLATION_KIND_GROUP_CYCLE                 ViolationKind = 11
-	ViolationKind_VIOLATION_KIND_EMPTY_EDGE_ID               ViolationKind = 12
-	ViolationKind_VIOLATION_KIND_DUPLICATE_EDGE_ID           ViolationKind = 13
-	ViolationKind_VIOLATION_KIND_EDGE_WITHOUT_DIRECTION      ViolationKind = 14
-	ViolationKind_VIOLATION_KIND_MISSING_NODE                ViolationKind = 15
-	ViolationKind_VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES ViolationKind = 16
-	ViolationKind_VIOLATION_KIND_SELF_LOOP_EDGE              ViolationKind = 17
-	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE  ViolationKind = 18
-	ViolationKind_VIOLATION_KIND_NODE_WITHOUT_ROUTE          ViolationKind = 19
-	ViolationKind_VIOLATION_KIND_GROUP_WITHOUT_MEMBERS       ViolationKind = 20
-	ViolationKind_VIOLATION_KIND_GRAPH_WITHOUT_POINT         ViolationKind = 21
-	ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL         ViolationKind = 22
-	ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS             ViolationKind = 23
-	ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES             ViolationKind = 24
-	ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE           ViolationKind = 25
-	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE       ViolationKind = 26
-	ViolationKind_VIOLATION_KIND_DUPLICATE_GATE              ViolationKind = 27
+	ViolationKind_VIOLATION_KIND_UNSPECIFIED                                ViolationKind = 0
+	ViolationKind_VIOLATION_KIND_EMPTY_NODE_ID                              ViolationKind = 1
+	ViolationKind_VIOLATION_KIND_DUPLICATE_NODE_ID                          ViolationKind = 2
+	ViolationKind_VIOLATION_KIND_NODE_WITHOUT_TYPE                          ViolationKind = 3
+	ViolationKind_VIOLATION_KIND_NON_FINITE_NODE_LAYOUT                     ViolationKind = 4
+	ViolationKind_VIOLATION_KIND_EMPTY_GROUP_ID                             ViolationKind = 5
+	ViolationKind_VIOLATION_KIND_DUPLICATE_GROUP_ID                         ViolationKind = 6
+	ViolationKind_VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT                    ViolationKind = 7
+	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP                     ViolationKind = 8
+	ViolationKind_VIOLATION_KIND_MISSING_GROUP                              ViolationKind = 9
+	ViolationKind_VIOLATION_KIND_MISSING_PARENT_GROUP                       ViolationKind = 10
+	ViolationKind_VIOLATION_KIND_GROUP_CYCLE                                ViolationKind = 11
+	ViolationKind_VIOLATION_KIND_EMPTY_EDGE_ID                              ViolationKind = 12
+	ViolationKind_VIOLATION_KIND_DUPLICATE_EDGE_ID                          ViolationKind = 13
+	ViolationKind_VIOLATION_KIND_EDGE_WITHOUT_DIRECTION                     ViolationKind = 14
+	ViolationKind_VIOLATION_KIND_MISSING_NODE                               ViolationKind = 15
+	ViolationKind_VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES                ViolationKind = 16
+	ViolationKind_VIOLATION_KIND_SELF_LOOP_EDGE                             ViolationKind = 17
+	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE                 ViolationKind = 18
+	ViolationKind_VIOLATION_KIND_NODE_WITHOUT_ROUTE                         ViolationKind = 19
+	ViolationKind_VIOLATION_KIND_GROUP_WITHOUT_MEMBERS                      ViolationKind = 20
+	ViolationKind_VIOLATION_KIND_GRAPH_WITHOUT_POINT                        ViolationKind = 21
+	ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL                        ViolationKind = 22
+	ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS                            ViolationKind = 23
+	ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES                            ViolationKind = 24
+	ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE                          ViolationKind = 25
+	ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE                      ViolationKind = 26
+	ViolationKind_VIOLATION_KIND_DUPLICATE_GATE                             ViolationKind = 27
+	ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS     ViolationKind = 28
+	ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE         ViolationKind = 29
+	ViolationKind_VIOLATION_KIND_INVALID_CAPACITY_HINT                      ViolationKind = 30
+	ViolationKind_VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE ViolationKind = 31
 )
 
 // Enum value maps for ViolationKind.
@@ -191,36 +195,44 @@ var (
 		25: "VIOLATION_KIND_MISSING_GATE_NODE",
 		26: "VIOLATION_KIND_EXTERNAL_NODE_AS_GATE",
 		27: "VIOLATION_KIND_DUPLICATE_GATE",
+		28: "VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS",
+		29: "VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE",
+		30: "VIOLATION_KIND_INVALID_CAPACITY_HINT",
+		31: "VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE",
 	}
 	ViolationKind_value = map[string]int32{
-		"VIOLATION_KIND_UNSPECIFIED":                 0,
-		"VIOLATION_KIND_EMPTY_NODE_ID":               1,
-		"VIOLATION_KIND_DUPLICATE_NODE_ID":           2,
-		"VIOLATION_KIND_NODE_WITHOUT_TYPE":           3,
-		"VIOLATION_KIND_NON_FINITE_NODE_LAYOUT":      4,
-		"VIOLATION_KIND_EMPTY_GROUP_ID":              5,
-		"VIOLATION_KIND_DUPLICATE_GROUP_ID":          6,
-		"VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT":     7,
-		"VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP":      8,
-		"VIOLATION_KIND_MISSING_GROUP":               9,
-		"VIOLATION_KIND_MISSING_PARENT_GROUP":        10,
-		"VIOLATION_KIND_GROUP_CYCLE":                 11,
-		"VIOLATION_KIND_EMPTY_EDGE_ID":               12,
-		"VIOLATION_KIND_DUPLICATE_EDGE_ID":           13,
-		"VIOLATION_KIND_EDGE_WITHOUT_DIRECTION":      14,
-		"VIOLATION_KIND_MISSING_NODE":                15,
-		"VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES": 16,
-		"VIOLATION_KIND_SELF_LOOP_EDGE":              17,
-		"VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE":  18,
-		"VIOLATION_KIND_NODE_WITHOUT_ROUTE":          19,
-		"VIOLATION_KIND_GROUP_WITHOUT_MEMBERS":       20,
-		"VIOLATION_KIND_GRAPH_WITHOUT_POINT":         21,
-		"VIOLATION_KIND_POINT_WITHOUT_LABEL":         22,
-		"VIOLATION_KIND_TOO_MANY_POINTS":             23,
-		"VIOLATION_KIND_TOO_MANY_ROUTES":             24,
-		"VIOLATION_KIND_MISSING_GATE_NODE":           25,
-		"VIOLATION_KIND_EXTERNAL_NODE_AS_GATE":       26,
-		"VIOLATION_KIND_DUPLICATE_GATE":              27,
+		"VIOLATION_KIND_UNSPECIFIED":                                0,
+		"VIOLATION_KIND_EMPTY_NODE_ID":                              1,
+		"VIOLATION_KIND_DUPLICATE_NODE_ID":                          2,
+		"VIOLATION_KIND_NODE_WITHOUT_TYPE":                          3,
+		"VIOLATION_KIND_NON_FINITE_NODE_LAYOUT":                     4,
+		"VIOLATION_KIND_EMPTY_GROUP_ID":                             5,
+		"VIOLATION_KIND_DUPLICATE_GROUP_ID":                         6,
+		"VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT":                    7,
+		"VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP":                     8,
+		"VIOLATION_KIND_MISSING_GROUP":                              9,
+		"VIOLATION_KIND_MISSING_PARENT_GROUP":                       10,
+		"VIOLATION_KIND_GROUP_CYCLE":                                11,
+		"VIOLATION_KIND_EMPTY_EDGE_ID":                              12,
+		"VIOLATION_KIND_DUPLICATE_EDGE_ID":                          13,
+		"VIOLATION_KIND_EDGE_WITHOUT_DIRECTION":                     14,
+		"VIOLATION_KIND_MISSING_NODE":                               15,
+		"VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES":                16,
+		"VIOLATION_KIND_SELF_LOOP_EDGE":                             17,
+		"VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE":                 18,
+		"VIOLATION_KIND_NODE_WITHOUT_ROUTE":                         19,
+		"VIOLATION_KIND_GROUP_WITHOUT_MEMBERS":                      20,
+		"VIOLATION_KIND_GRAPH_WITHOUT_POINT":                        21,
+		"VIOLATION_KIND_POINT_WITHOUT_LABEL":                        22,
+		"VIOLATION_KIND_TOO_MANY_POINTS":                            23,
+		"VIOLATION_KIND_TOO_MANY_ROUTES":                            24,
+		"VIOLATION_KIND_MISSING_GATE_NODE":                          25,
+		"VIOLATION_KIND_EXTERNAL_NODE_AS_GATE":                      26,
+		"VIOLATION_KIND_DUPLICATE_GATE":                             27,
+		"VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS":     28,
+		"VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE":         29,
+		"VIOLATION_KIND_INVALID_CAPACITY_HINT":                      30,
+		"VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": 31,
 	}
 )
 
@@ -863,14 +875,16 @@ func (x *Layout) GetHeight() float64 {
 }
 
 type GraphEdge struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	EdgeId        string                 `protobuf:"bytes,1,opt,name=edge_id,json=edgeId,proto3" json:"edge_id,omitempty"`
-	SourceNodeId  string                 `protobuf:"bytes,2,opt,name=source_node_id,json=sourceNodeId,proto3" json:"source_node_id,omitempty"`
-	TargetNodeId  string                 `protobuf:"bytes,3,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
-	Direction     EdgeDirection          `protobuf:"varint,4,opt,name=direction,proto3,enum=tolo.graph.v1.EdgeDirection" json:"direction,omitempty"`
-	Label         *string                `protobuf:"bytes,5,opt,name=label,proto3,oneof" json:"label,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	EdgeId              string                 `protobuf:"bytes,1,opt,name=edge_id,json=edgeId,proto3" json:"edge_id,omitempty"`
+	SourceNodeId        string                 `protobuf:"bytes,2,opt,name=source_node_id,json=sourceNodeId,proto3" json:"source_node_id,omitempty"`
+	TargetNodeId        string                 `protobuf:"bytes,3,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
+	Direction           EdgeDirection          `protobuf:"varint,4,opt,name=direction,proto3,enum=tolo.graph.v1.EdgeDirection" json:"direction,omitempty"`
+	Label               *string                `protobuf:"bytes,5,opt,name=label,proto3,oneof" json:"label,omitempty"`
+	DirectionChangeable bool                   `protobuf:"varint,6,opt,name=direction_changeable,json=directionChangeable,proto3" json:"direction_changeable,omitempty"`
+	CapacityHint        *float64               `protobuf:"fixed64,7,opt,name=capacity_hint,json=capacityHint,proto3,oneof" json:"capacity_hint,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *GraphEdge) Reset() {
@@ -936,6 +950,20 @@ func (x *GraphEdge) GetLabel() string {
 		return *x.Label
 	}
 	return ""
+}
+
+func (x *GraphEdge) GetDirectionChangeable() bool {
+	if x != nil {
+		return x.DirectionChangeable
+	}
+	return false
+}
+
+func (x *GraphEdge) GetCapacityHint() float64 {
+	if x != nil && x.CapacityHint != nil {
+		return *x.CapacityHint
+	}
+	return 0
 }
 
 type SaveGraphRequest struct {
@@ -3346,14 +3374,17 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\x05width\x18\x03 \x01(\x01H\x00R\x05width\x88\x01\x01\x12\x1b\n" +
 	"\x06height\x18\x04 \x01(\x01H\x01R\x06height\x88\x01\x01B\b\n" +
 	"\x06_widthB\t\n" +
-	"\a_height\"\xd1\x01\n" +
+	"\a_height\"\xc0\x02\n" +
 	"\tGraphEdge\x12\x17\n" +
 	"\aedge_id\x18\x01 \x01(\tR\x06edgeId\x12$\n" +
 	"\x0esource_node_id\x18\x02 \x01(\tR\fsourceNodeId\x12$\n" +
 	"\x0etarget_node_id\x18\x03 \x01(\tR\ftargetNodeId\x12:\n" +
 	"\tdirection\x18\x04 \x01(\x0e2\x1c.tolo.graph.v1.EdgeDirectionR\tdirection\x12\x19\n" +
-	"\x05label\x18\x05 \x01(\tH\x00R\x05label\x88\x01\x01B\b\n" +
-	"\x06_label\"g\n" +
+	"\x05label\x18\x05 \x01(\tH\x00R\x05label\x88\x01\x01\x121\n" +
+	"\x14direction_changeable\x18\x06 \x01(\bR\x13directionChangeable\x12(\n" +
+	"\rcapacity_hint\x18\a \x01(\x01H\x01R\fcapacityHint\x88\x01\x01B\b\n" +
+	"\x06_labelB\x10\n" +
+	"\x0e_capacity_hint\"g\n" +
 	"\x10SaveGraphRequest\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x128\n" +
 	"\bdocument\x18\x02 \x01(\v2\x1c.tolo.graph.v1.GraphDocumentR\bdocument\"P\n" +
@@ -3552,7 +3583,8 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\rEdgeDirection\x12\x1e\n" +
 	"\x1aEDGE_DIRECTION_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16EDGE_DIRECTION_ONE_WAY\x10\x01\x12\x1c\n" +
-	"\x18EDGE_DIRECTION_BOTH_WAYS\x10\x02*\xc6\b\n" +
+	"\x18EDGE_DIRECTION_BOTH_WAYS\x10\x02*\xa1\n" +
+	"\n" +
 	"\rViolationKind\x12\x1e\n" +
 	"\x1aVIOLATION_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cVIOLATION_KIND_EMPTY_NODE_ID\x10\x01\x12$\n" +
@@ -3582,7 +3614,11 @@ const file_tolo_graph_v1_graph_proto_rawDesc = "" +
 	"\x1eVIOLATION_KIND_TOO_MANY_ROUTES\x10\x18\x12$\n" +
 	" VIOLATION_KIND_MISSING_GATE_NODE\x10\x19\x12(\n" +
 	"$VIOLATION_KIND_EXTERNAL_NODE_AS_GATE\x10\x1a\x12!\n" +
-	"\x1dVIOLATION_KIND_DUPLICATE_GATE\x10\x1b*\x88\x01\n" +
+	"\x1dVIOLATION_KIND_DUPLICATE_GATE\x10\x1b\x129\n" +
+	"5VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS\x10\x1c\x125\n" +
+	"1VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE\x10\x1d\x12(\n" +
+	"$VIOLATION_KIND_INVALID_CAPACITY_HINT\x10\x1e\x12=\n" +
+	"9VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE\x10\x1f*\x88\x01\n" +
 	"\vElementKind\x12\x1c\n" +
 	"\x18ELEMENT_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ELEMENT_KIND_NODE\x10\x01\x12\x16\n" +

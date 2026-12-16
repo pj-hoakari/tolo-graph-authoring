@@ -140,11 +140,12 @@ func kernelGraphToProto(graph domain.KernelGraph) *kernelv1.Graph {
 	routes := make([]*kernelv1.Route, 0, len(graph.Routes))
 	for _, route := range graph.Routes {
 		routes = append(routes, &kernelv1.Route{
-			RouteId:      route.ID,
-			FromPointId:  route.FromPointID,
-			ToPointId:    route.ToPointID,
-			Direction:    directionAttributes[route.Direction],
-			CapacityHint: nil,
+			RouteId:             route.ID,
+			FromPointId:         route.FromPointID,
+			ToPointId:           route.ToPointID,
+			Direction:           directionAttributes[route.Direction],
+			CapacityHint:        route.CapacityHint,
+			DirectionChangeable: route.DirectionChangeable,
 		})
 	}
 

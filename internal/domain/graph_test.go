@@ -95,6 +95,60 @@ func TestKernelExcludesExternalNodesAndMarksTheirNeighboursAsBoundary(t *testing
 	}
 }
 
+func TestRevisionIDOfAGraphWithoutDirectionChangeableRoutesIsUnchanged(t *testing.T) {
+	t.Parallel()
+
+	if got, want := newGraph(t, venue()).DraftRevisionID(), "661eb61c5771a755"; got != want {
+		t.Errorf("DraftRevisionID() = %q, want %q", got, want)
+	}
+}
+
+func TestDirectionChangeableRouteAndItsCapacityHintSurviveTheDraftAndReachTheKernel(t *testing.T) {
+	t.Parallel()
+
+	document := venue()
+	document.Edges[0].DirectionChangeable, document.Edges[0].CapacityHint = true, ptr(45.5)
+	document.Nodes = append(document.Nodes, domain.Node{ID: "foyer", Type: domain.NodeTypeTransitOnly})
+	document.Edges = append(document.Edges, domain.Edge{ID: "side", SourceNodeID: "foyer", TargetNodeID: "lobby", Direction: domain.EdgeDirectionBothWays, DirectionChangeable: true})
+
+	graph := newGraph(t, document)
+
+	restored, err := domain.RestoreGraph(graph.TenantPublicID(), graph.EventPublicID(), graph.DraftParts(), domain.Placements{}, "")
+	if err != nil {
+		t.Fatalf("RestoreGraph() error = %v", err)
+	}
+
+	edges := make(map[string]domain.Edge)
+	for _, edge := range restored.Draft().Edges {
+		edges[edge.ID] = edge
+	}
+
+	if got := edges["walk"]; !got.DirectionChangeable || got.CapacityHint == nil || *got.CapacityHint != 45.5 {
+		t.Errorf("restored edge walk = %+v, want direction changeable with capacity hint 45.5", got)
+	}
+
+	if got := edges["side"]; !got.DirectionChangeable || got.CapacityHint != nil {
+		t.Errorf("restored edge side = %+v, want direction changeable without capacity hint", got)
+	}
+
+	if got := edges["aisle"]; got.DirectionChangeable || got.CapacityHint != nil {
+		t.Errorf("restored edge aisle = %+v, want neither direction changeable nor capacity hint", got)
+	}
+
+	routes := make(map[string]domain.Route)
+	for _, route := range restored.DraftParts().Kernel.Routes {
+		routes[route.ID] = route
+	}
+
+	if got := routes["walk"]; !got.DirectionChangeable || got.CapacityHint == nil || *got.CapacityHint != 45.5 {
+		t.Errorf("kernel route walk = %+v, want direction changeable with capacity hint 45.5", got)
+	}
+
+	if graph.DraftRevisionID() == newGraph(t, venue()).DraftRevisionID() {
+		t.Errorf("DraftRevisionID() = %q, want it to differ from the graph without direction changeable routes", graph.DraftRevisionID())
+	}
+}
+
 func TestBoundaryDirectionFollowsEdgesToExternals(t *testing.T) {
 	t.Parallel()
 
@@ -145,6 +199,16 @@ func TestWithDraftRejectsStructurallyInvalidDocuments(t *testing.T) {
 	external := func(id string) domain.Node { return domain.Node{ID: id, Type: domain.NodeTypeExternal} }
 	edge := func(id, source, target string) domain.Edge {
 		return domain.Edge{ID: id, SourceNodeID: source, TargetNodeID: target, Direction: domain.EdgeDirectionOneWay}
+	}
+	bothWays := func(edge domain.Edge) domain.Edge {
+		edge.Direction = domain.EdgeDirectionBothWays
+
+		return edge
+	}
+	changeable := func(edge domain.Edge, capacity *float64) domain.Edge {
+		edge.DirectionChangeable, edge.CapacityHint = true, capacity
+
+		return edge
 	}
 
 	type violation struct {
@@ -197,6 +261,13 @@ func TestWithDraftRejectsStructurallyInvalidDocuments(t *testing.T) {
 		{"gate on a missing node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{edge("e", "a", "b")}, Gates: gates("a", "z", "")}, []violation{{domain.ViolationKindMissingGateNode, gate, "z", nil}, {domain.ViolationKindMissingGateNode, gate, "", nil}}},
 		{"gate on an external node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b"), external("x")}, Edges: []domain.Edge{edge("e", "a", "b"), edge("in", "x", "a")}, Gates: gates("x")}, []violation{{domain.ViolationKindExternalNodeAsGate, gate, "x", nil}}},
 		{"node designated as a gate twice", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{edge("e", "a", "b")}, Gates: gates("a", "b", "a", "z", "z")}, []violation{{domain.ViolationKindDuplicateGate, gate, "a", nil}, {domain.ViolationKindMissingGateNode, gate, "z", nil}, {domain.ViolationKindDuplicateGate, gate, "z", nil}}},
+		{"direction changeable one-way edge", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{changeable(edge("e", "a", "b"), nil)}}, []violation{{domain.ViolationKindDirectionChangeableWithoutBothWays, edgeKind, "e", nil}}},
+		{"direction changeable edge without direction", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{{ID: "e", SourceNodeID: "a", TargetNodeID: "b", DirectionChangeable: true}}}, []violation{{domain.ViolationKindEdgeWithoutDirection, edgeKind, "e", nil}, {domain.ViolationKindDirectionChangeableWithoutBothWays, edgeKind, "e", nil}}},
+		{"direction changeable edge to an external node", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b"), external("x")}, Edges: []domain.Edge{edge("e", "a", "b"), changeable(bothWays(edge("in", "x", "a")), nil)}}, []violation{{domain.ViolationKindDirectionChangeableExternalEdge, edgeKind, "in", nil}}},
+		{"zero capacity hint", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{changeable(bothWays(edge("e", "a", "b")), ptr(0.0))}}, []violation{{domain.ViolationKindInvalidCapacityHint, edgeKind, "e", nil}}},
+		{"negative capacity hint", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{changeable(bothWays(edge("e", "a", "b")), ptr(-1.0))}}, []violation{{domain.ViolationKindInvalidCapacityHint, edgeKind, "e", nil}}},
+		{"non-finite capacity hint", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{changeable(bothWays(edge("e", "a", "b")), ptr(math.Inf(1))), changeable(bothWays(edge("f", "b", "a")), ptr(math.NaN()))}}, []violation{{domain.ViolationKindInvalidCapacityHint, edgeKind, "e", nil}, {domain.ViolationKindInvalidCapacityHint, edgeKind, "f", nil}}},
+		{"capacity hint on an edge whose direction is fixed", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Edges: []domain.Edge{{ID: "e", SourceNodeID: "a", TargetNodeID: "b", Direction: domain.EdgeDirectionBothWays, CapacityHint: ptr(30.0)}}}, []violation{{domain.ViolationKindCapacityHintWithoutDirectionChangeable, edgeKind, "e", nil}}},
 		{"group containing only an empty child group", domain.GraphDocument{Nodes: []domain.Node{goal("a"), goal("b")}, Groups: []domain.Group{{ID: "outer"}, {ID: "inner", ParentGroupID: "outer"}}, Edges: []domain.Edge{edge("e", "a", "b")}}, []violation{{domain.ViolationKindGroupWithoutMembers, group, "inner", nil}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

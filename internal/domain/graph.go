@@ -70,11 +70,13 @@ type Group struct {
 }
 
 type Edge struct {
-	ID           string        `json:"id"`
-	SourceNodeID string        `json:"source"`
-	TargetNodeID string        `json:"target"`
-	Direction    EdgeDirection `json:"direction"`
-	Label        *string       `json:"label"`
+	ID                  string        `json:"id"`
+	SourceNodeID        string        `json:"source"`
+	TargetNodeID        string        `json:"target"`
+	Direction           EdgeDirection `json:"direction"`
+	Label               *string       `json:"label"`
+	DirectionChangeable bool          `json:"direction_changeable,omitempty"`
+	CapacityHint        *float64      `json:"capacity_hint,omitempty"`
 }
 
 type GateDesignation struct {
@@ -232,6 +234,22 @@ func (d GraphDocument) validate() error {
 			violations.add(ViolationKindEdgeWithoutDirection, ElementKindEdge, edge.ID, nil, "edge %q has no direction", edge.ID)
 		}
 
+		if edge.DirectionChangeable && edge.Direction != EdgeDirectionBothWays {
+			violations.add(ViolationKindDirectionChangeableWithoutBothWays, ElementKindEdge, edge.ID, nil,
+				"edge %q is direction changeable but not both ways", edge.ID)
+		}
+
+		if edge.CapacityHint != nil {
+			if !finite(edge.CapacityHint) || *edge.CapacityHint <= 0 {
+				violations.add(ViolationKindInvalidCapacityHint, ElementKindEdge, edge.ID, nil, "edge %q has a capacity hint that is not a positive finite number", edge.ID)
+			}
+
+			if !edge.DirectionChangeable {
+				violations.add(ViolationKindCapacityHintWithoutDirectionChangeable, ElementKindEdge, edge.ID, nil,
+					"edge %q has a capacity hint but is not direction changeable", edge.ID)
+			}
+		}
+
 		source, sourceFound := nodes[edge.SourceNodeID]
 		target, targetFound := nodes[edge.TargetNodeID]
 
@@ -260,6 +278,11 @@ func (d GraphDocument) validate() error {
 		}
 
 		if source.Type == NodeTypeExternal || target.Type == NodeTypeExternal {
+			if edge.DirectionChangeable {
+				violations.add(ViolationKindDirectionChangeableExternalEdge, ElementKindEdge, edge.ID, nil,
+					"edge %q to an external node is direction changeable", edge.ID)
+			}
+
 			linked[edge.SourceNodeID], linked[edge.TargetNodeID] = true, true
 
 			continue
@@ -350,6 +373,10 @@ const (
 	ViolationKindMissingGateNode
 	ViolationKindExternalNodeAsGate
 	ViolationKindDuplicateGate
+	ViolationKindDirectionChangeableWithoutBothWays
+	ViolationKindDirectionChangeableExternalEdge
+	ViolationKindInvalidCapacityHint
+	ViolationKindCapacityHintWithoutDirectionChangeable
 )
 
 type ElementKind int

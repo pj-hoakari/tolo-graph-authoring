@@ -142,10 +142,12 @@ func (d GraphDocument) Parts() GraphParts {
 		}
 
 		parts.Kernel.Routes = append(parts.Kernel.Routes, Route{
-			ID:          edge.ID,
-			FromPointID: edge.SourceNodeID,
-			ToPointID:   edge.TargetNodeID,
-			Direction:   directionAttributes[edge.Direction],
+			ID:                  edge.ID,
+			FromPointID:         edge.SourceNodeID,
+			ToPointID:           edge.TargetNodeID,
+			Direction:           directionAttributes[edge.Direction],
+			DirectionChangeable: edge.DirectionChangeable,
+			CapacityHint:        edge.CapacityHint,
 		})
 		parts.Labels.Routes[edge.ID] = edge.Label
 	}
@@ -195,11 +197,13 @@ func (p GraphParts) Document() GraphDocument {
 
 	for _, route := range p.Kernel.Routes {
 		document.Edges = append(document.Edges, Edge{
-			ID:           route.ID,
-			SourceNodeID: route.FromPointID,
-			TargetNodeID: route.ToPointID,
-			Direction:    edgeDirections[route.Direction],
-			Label:        p.Labels.Routes[route.ID],
+			ID:                  route.ID,
+			SourceNodeID:        route.FromPointID,
+			TargetNodeID:        route.ToPointID,
+			Direction:           edgeDirections[route.Direction],
+			Label:               p.Labels.Routes[route.ID],
+			DirectionChangeable: route.DirectionChangeable,
+			CapacityHint:        route.CapacityHint,
 		})
 	}
 
