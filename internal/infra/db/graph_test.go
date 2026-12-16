@@ -68,7 +68,7 @@ func richDocument() domain.GraphDocument {
 		},
 		Edges: []domain.Edge{
 			{ID: "e2", SourceNodeID: "n2", TargetNodeID: "n1", Direction: domain.EdgeDirectionOneWay, Label: ptr("階段")},
-			{ID: "e1", SourceNodeID: "n1", TargetNodeID: "n3", Direction: domain.EdgeDirectionBothWays, Label: nil},
+			{ID: "e1", SourceNodeID: "n1", TargetNodeID: "n3", Direction: domain.EdgeDirectionBothWays, Label: nil, DirectionChangeable: true, CapacityHint: ptr(25.0)},
 			{ID: "e3", SourceNodeID: "n3", TargetNodeID: "n2", Direction: domain.EdgeDirectionOneWay, Label: ptr("")},
 			{ID: "in", SourceNodeID: "x1", TargetNodeID: "n1", Direction: domain.EdgeDirectionOneWay, Label: ptr("入場")},
 			{ID: "out", SourceNodeID: "n1", TargetNodeID: "x2", Direction: domain.EdgeDirectionBothWays},
@@ -553,7 +553,7 @@ func TestPostgresGraphRepositoryFindCurrentRevisionOfEvent(t *testing.T) {
 				{ID: "n3", Type: domain.PointTypeGoalTransitMixed, Boundary: nil},
 			},
 			Routes: []domain.Route{
-				{ID: "e1", FromPointID: "n1", ToPointID: "n3", Direction: domain.DirectionAttributeBothWays},
+				{ID: "e1", FromPointID: "n1", ToPointID: "n3", Direction: domain.DirectionAttributeBothWays, DirectionChangeable: true, CapacityHint: ptr(25.0)},
 				{ID: "e2", FromPointID: "n2", ToPointID: "n1", Direction: domain.DirectionAttributeOneWay},
 				{ID: "e3", FromPointID: "n3", ToPointID: "n2", Direction: domain.DirectionAttributeOneWay},
 			},

@@ -23,33 +23,37 @@ var edgeDirections = map[graphv1.EdgeDirection]domain.EdgeDirection{
 }
 
 var protoViolationKinds = map[domain.ViolationKind]graphv1.ViolationKind{
-	domain.ViolationKindEmptyNodeID:              graphv1.ViolationKind_VIOLATION_KIND_EMPTY_NODE_ID,
-	domain.ViolationKindDuplicateNodeID:          graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_NODE_ID,
-	domain.ViolationKindNodeWithoutType:          graphv1.ViolationKind_VIOLATION_KIND_NODE_WITHOUT_TYPE,
-	domain.ViolationKindNonFiniteNodeLayout:      graphv1.ViolationKind_VIOLATION_KIND_NON_FINITE_NODE_LAYOUT,
-	domain.ViolationKindEmptyGroupID:             graphv1.ViolationKind_VIOLATION_KIND_EMPTY_GROUP_ID,
-	domain.ViolationKindDuplicateGroupID:         graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GROUP_ID,
-	domain.ViolationKindNonFiniteGroupLayout:     graphv1.ViolationKind_VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT,
-	domain.ViolationKindExternalNodeInGroup:      graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP,
-	domain.ViolationKindMissingGroup:             graphv1.ViolationKind_VIOLATION_KIND_MISSING_GROUP,
-	domain.ViolationKindMissingParentGroup:       graphv1.ViolationKind_VIOLATION_KIND_MISSING_PARENT_GROUP,
-	domain.ViolationKindGroupCycle:               graphv1.ViolationKind_VIOLATION_KIND_GROUP_CYCLE,
-	domain.ViolationKindEmptyEdgeID:              graphv1.ViolationKind_VIOLATION_KIND_EMPTY_EDGE_ID,
-	domain.ViolationKindDuplicateEdgeID:          graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_EDGE_ID,
-	domain.ViolationKindEdgeWithoutDirection:     graphv1.ViolationKind_VIOLATION_KIND_EDGE_WITHOUT_DIRECTION,
-	domain.ViolationKindMissingNode:              graphv1.ViolationKind_VIOLATION_KIND_MISSING_NODE,
-	domain.ViolationKindEdgeBetweenExternalNodes: graphv1.ViolationKind_VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES,
-	domain.ViolationKindSelfLoopEdge:             graphv1.ViolationKind_VIOLATION_KIND_SELF_LOOP_EDGE,
-	domain.ViolationKindExternalNodeWithoutEdge:  graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE,
-	domain.ViolationKindNodeWithoutRoute:         graphv1.ViolationKind_VIOLATION_KIND_NODE_WITHOUT_ROUTE,
-	domain.ViolationKindGroupWithoutMembers:      graphv1.ViolationKind_VIOLATION_KIND_GROUP_WITHOUT_MEMBERS,
-	domain.ViolationKindGraphWithoutPoint:        graphv1.ViolationKind_VIOLATION_KIND_GRAPH_WITHOUT_POINT,
-	domain.ViolationKindPointWithoutLabel:        graphv1.ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL,
-	domain.ViolationKindTooManyPoints:            graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS,
-	domain.ViolationKindTooManyRoutes:            graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES,
-	domain.ViolationKindMissingGateNode:          graphv1.ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE,
-	domain.ViolationKindExternalNodeAsGate:       graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE,
-	domain.ViolationKindDuplicateGate:            graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GATE,
+	domain.ViolationKindEmptyNodeID:                            graphv1.ViolationKind_VIOLATION_KIND_EMPTY_NODE_ID,
+	domain.ViolationKindDuplicateNodeID:                        graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_NODE_ID,
+	domain.ViolationKindNodeWithoutType:                        graphv1.ViolationKind_VIOLATION_KIND_NODE_WITHOUT_TYPE,
+	domain.ViolationKindNonFiniteNodeLayout:                    graphv1.ViolationKind_VIOLATION_KIND_NON_FINITE_NODE_LAYOUT,
+	domain.ViolationKindEmptyGroupID:                           graphv1.ViolationKind_VIOLATION_KIND_EMPTY_GROUP_ID,
+	domain.ViolationKindDuplicateGroupID:                       graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GROUP_ID,
+	domain.ViolationKindNonFiniteGroupLayout:                   graphv1.ViolationKind_VIOLATION_KIND_NON_FINITE_GROUP_LAYOUT,
+	domain.ViolationKindExternalNodeInGroup:                    graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_IN_GROUP,
+	domain.ViolationKindMissingGroup:                           graphv1.ViolationKind_VIOLATION_KIND_MISSING_GROUP,
+	domain.ViolationKindMissingParentGroup:                     graphv1.ViolationKind_VIOLATION_KIND_MISSING_PARENT_GROUP,
+	domain.ViolationKindGroupCycle:                             graphv1.ViolationKind_VIOLATION_KIND_GROUP_CYCLE,
+	domain.ViolationKindEmptyEdgeID:                            graphv1.ViolationKind_VIOLATION_KIND_EMPTY_EDGE_ID,
+	domain.ViolationKindDuplicateEdgeID:                        graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_EDGE_ID,
+	domain.ViolationKindEdgeWithoutDirection:                   graphv1.ViolationKind_VIOLATION_KIND_EDGE_WITHOUT_DIRECTION,
+	domain.ViolationKindMissingNode:                            graphv1.ViolationKind_VIOLATION_KIND_MISSING_NODE,
+	domain.ViolationKindEdgeBetweenExternalNodes:               graphv1.ViolationKind_VIOLATION_KIND_EDGE_BETWEEN_EXTERNAL_NODES,
+	domain.ViolationKindSelfLoopEdge:                           graphv1.ViolationKind_VIOLATION_KIND_SELF_LOOP_EDGE,
+	domain.ViolationKindExternalNodeWithoutEdge:                graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_WITHOUT_EDGE,
+	domain.ViolationKindNodeWithoutRoute:                       graphv1.ViolationKind_VIOLATION_KIND_NODE_WITHOUT_ROUTE,
+	domain.ViolationKindGroupWithoutMembers:                    graphv1.ViolationKind_VIOLATION_KIND_GROUP_WITHOUT_MEMBERS,
+	domain.ViolationKindGraphWithoutPoint:                      graphv1.ViolationKind_VIOLATION_KIND_GRAPH_WITHOUT_POINT,
+	domain.ViolationKindPointWithoutLabel:                      graphv1.ViolationKind_VIOLATION_KIND_POINT_WITHOUT_LABEL,
+	domain.ViolationKindTooManyPoints:                          graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_POINTS,
+	domain.ViolationKindTooManyRoutes:                          graphv1.ViolationKind_VIOLATION_KIND_TOO_MANY_ROUTES,
+	domain.ViolationKindMissingGateNode:                        graphv1.ViolationKind_VIOLATION_KIND_MISSING_GATE_NODE,
+	domain.ViolationKindExternalNodeAsGate:                     graphv1.ViolationKind_VIOLATION_KIND_EXTERNAL_NODE_AS_GATE,
+	domain.ViolationKindDuplicateGate:                          graphv1.ViolationKind_VIOLATION_KIND_DUPLICATE_GATE,
+	domain.ViolationKindDirectionChangeableWithoutBothWays:     graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS,
+	domain.ViolationKindDirectionChangeableExternalEdge:        graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE,
+	domain.ViolationKindInvalidCapacityHint:                    graphv1.ViolationKind_VIOLATION_KIND_INVALID_CAPACITY_HINT,
+	domain.ViolationKindCapacityHintWithoutDirectionChangeable: graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE,
 }
 
 var protoElementKinds = map[domain.ElementKind]graphv1.ElementKind{
@@ -252,11 +256,13 @@ func graphDocumentFromProto(document *graphv1.GraphDocument) *domain.GraphDocume
 	edges := make([]domain.Edge, 0, len(document.GetEdges()))
 	for _, edge := range document.GetEdges() {
 		edges = append(edges, domain.Edge{
-			ID:           edge.GetEdgeId(),
-			SourceNodeID: edge.GetSourceNodeId(),
-			TargetNodeID: edge.GetTargetNodeId(),
-			Direction:    edgeDirections[edge.GetDirection()],
-			Label:        edge.Label,
+			ID:                  edge.GetEdgeId(),
+			SourceNodeID:        edge.GetSourceNodeId(),
+			TargetNodeID:        edge.GetTargetNodeId(),
+			Direction:           edgeDirections[edge.GetDirection()],
+			Label:               edge.Label,
+			DirectionChangeable: edge.GetDirectionChangeable(),
+			CapacityHint:        edge.CapacityHint,
 		})
 	}
 
@@ -295,11 +301,13 @@ func graphDocumentToProto(document domain.GraphDocument) *graphv1.GraphDocument 
 	edges := make([]*graphv1.GraphEdge, 0, len(document.Edges))
 	for _, edge := range document.Edges {
 		edges = append(edges, &graphv1.GraphEdge{
-			EdgeId:       edge.ID,
-			SourceNodeId: edge.SourceNodeID,
-			TargetNodeId: edge.TargetNodeID,
-			Direction:    protoEdgeDirections[edge.Direction],
-			Label:        edge.Label,
+			EdgeId:              edge.ID,
+			SourceNodeId:        edge.SourceNodeID,
+			TargetNodeId:        edge.TargetNodeID,
+			Direction:           protoEdgeDirections[edge.Direction],
+			Label:               edge.Label,
+			DirectionChangeable: edge.DirectionChangeable,
+			CapacityHint:        edge.CapacityHint,
 		})
 	}
 

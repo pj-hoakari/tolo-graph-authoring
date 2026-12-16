@@ -268,6 +268,56 @@ func TestSaveGraph(t *testing.T) {
 			t.Errorf("SaveGraph() error detail = %v, want %v", got, want)
 		}
 	})
+
+	t.Run("reports direction changeable edges and capacity hints that the document cannot hold", func(t *testing.T) {
+		t.Parallel()
+
+		req := &graphv1.SaveGraphRequest{
+			EventId: "fedcba9876543210",
+			Document: &graphv1.GraphDocument{
+				Nodes: []*graphv1.GraphNode{
+					{NodeId: "n1", NodeType: graphv1.NodeType_NODE_TYPE_GOAL},
+					{NodeId: "n2", NodeType: graphv1.NodeType_NODE_TYPE_GOAL},
+					{NodeId: "outside", NodeType: graphv1.NodeType_NODE_TYPE_EXTERNAL},
+				},
+				Edges: []*graphv1.GraphEdge{
+					{EdgeId: "one-way", SourceNodeId: "n1", TargetNodeId: "n2", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_ONE_WAY, DirectionChangeable: true},
+					{EdgeId: "fixed", SourceNodeId: "n2", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, CapacityHint: proto.Float64(20)},
+					{EdgeId: "empty", SourceNodeId: "n1", TargetNodeId: "n2", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, DirectionChangeable: true, CapacityHint: proto.Float64(0)},
+					{EdgeId: "in", SourceNodeId: "outside", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, DirectionChangeable: true},
+				},
+			},
+		}
+		ctx, info := connectrpc.NewClientContext(context.Background())
+		info.RequestHeader().Set("Authorization", authorization)
+
+		_, err := client.SaveGraph(ctx, req)
+		if got, want := connectrpc.CodeOf(err), connectrpc.CodeInvalidArgument; got != want {
+			t.Fatalf("SaveGraph() error code = %v, want %v", got, want)
+		}
+
+		var connectErr *connectrpc.Error
+		if !errors.As(err, &connectErr) || len(connectErr.Details()) != 1 {
+			t.Fatalf("SaveGraph() error = %v, want one error detail", err)
+		}
+
+		got, detailErr := connectproto.UnmarshalErrorDetail(connectErr.Details()[0])
+		if detailErr != nil {
+			t.Fatalf("UnmarshalErrorDetail() error = %v", detailErr)
+		}
+
+		edge := graphv1.ElementKind_ELEMENT_KIND_EDGE
+
+		want := &graphv1.GraphViolations{Violations: []*graphv1.GraphViolation{
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS, ElementKind: edge, ElementId: "one-way"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE, ElementKind: edge, ElementId: "fixed"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_INVALID_CAPACITY_HINT, ElementKind: edge, ElementId: "empty"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE, ElementKind: edge, ElementId: "in"},
+		}}
+		if !proto.Equal(got, want) {
+			t.Errorf("SaveGraph() error detail = %v, want %v", got, want)
+		}
+	})
 }
 
 func TestGraphDocumentFromProtoKeepsExternalNodesAndNestedGroups(t *testing.T) {
@@ -599,8 +649,10 @@ func TestGetGraphRestoresTheSavedDocument(t *testing.T) {
 		EdgeId:       "to-hall",
 		SourceNodeId: "gate",
 		TargetNodeId: "hall",
-		Direction:    graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS,
-		Label:        proto.String("通路"),
+		Direction:           graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS,
+		Label:               proto.String("通路"),
+		DirectionChangeable: true,
+		CapacityHint:        proto.Float64(42.5),
 	}
 
 	saveReq := &graphv1.SaveGraphRequest{

@@ -37,10 +37,12 @@ type Point struct {
 }
 
 type Route struct {
-	ID          string             `json:"id"`
-	FromPointID string             `json:"from"`
-	ToPointID   string             `json:"to"`
-	Direction   DirectionAttribute `json:"direction"`
+	ID                  string             `json:"id"`
+	FromPointID         string             `json:"from"`
+	ToPointID           string             `json:"to"`
+	Direction           DirectionAttribute `json:"direction"`
+	DirectionChangeable bool               `json:"direction_changeable,omitempty"`
+	CapacityHint        *float64           `json:"capacity_hint,omitempty"`
 }
 
 type KernelGraph struct {
