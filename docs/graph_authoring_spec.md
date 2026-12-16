@@ -63,10 +63,12 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - 入退出点: 外部ポイントとエッジで結ばれた、外部ポイント以外のノード。ノード種別は自身のものを保つ。向きは外部ポイントとのエッジから決まる。外部ポイントからの一方通行だけなら入場、外部ポイントへの一方通行だけなら退場、両通行のエッジを持つか入場と退場の両方の接続を持つなら入退場とする
 - グループ（`NodeGroup`）: レイアウト用のまとまり（フロア等）。`group_id` は文書内一意。`parent_group_id` で親グループを指して入れ子にできる（任意）。`min_width`／`min_height` は、エディタが子要素に合わせて決める寸法の下限（任意）。グラフ構造へは影響しない
 - エッジ（`GraphEdge`）: `edge_id` はエディタ採番で文書内一意。公開後はそのまま `route_id` になる。端点はノードのみ（グループを端点にしない）。`direction` は一方通行（source→target）または両通行。`label` は表示名（任意）。外部ポイントを端点に持つエッジは入退出点の向きを表すだけで、ルートにならない
+- 方向変更可（`GraphEdge.direction_changeable`）: 両通行のルートを運用中に一方通行にしてよいことを表す。運営者がルートごとに設定する。Flow Control の一方通行化と解除の提案は、方向変更可のルートにだけ出る（ADR-0172）
+- 容量ヒント（`GraphEdge.capacity_hint`）: 運営者が入れるルートの容量（人/分）。任意で、方向変更可のルートにだけ入れられる。入れないルートの容量ヒントは、観測が危険フラグと履歴から決める（Observation）
 - レイアウト（`Layout`）: エディタ上の位置と寸法。表示用途のみ。ポイントと外部ポイントは中心の座標、グループは左上の座標で表し、グループに属する要素の座標は親グループからの相対座標とする。サーバは送られた値をそのまま保存し、座標の意味を解釈しない。ゲスト向けの地図はエディタのレイアウトとは別の案内マップレイアウトで描く（ADR-0110）
 - ゲート指定（`GateDesignation`）: 設計時にポイントをゲートに指定する。`node_id` で外部ポイント以外のノードを指し、同じノードを2回指さない。ゲートの属性は `GateDesignation` へのフィールドの追加として足す。サービスレートと開閉は運用時の操作であり、ゲート指定には持たない（ADR-0166）
 
-容量ヒント・入退出点の有効無効・エッジ表示名の多言語化は、`GraphDocument` への optional フィールドの追加として今後行う（フィールドの定義は実装フェーズで確定する）。追加までの導出の扱いは「共有カーネル Graph への導出」に示す。
+入退出点の有効無効・エッジ表示名の多言語化は、`GraphDocument` への optional フィールドの追加として今後行う（フィールドの定義は実装フェーズで確定する）。追加までの導出の扱いは「共有カーネル Graph への導出」に示す。
 
 ### 保存時の構造検証
 
@@ -86,6 +88,8 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - レイアウトの座標・寸法と `min_width`／`min_height` が有限の値である（NaN と無限大を含まない）
 - ゲート指定の `node_id` が文書内のノードを指し、そのノードが外部ポイントでない
 - 同じノードを指すゲート指定が2つ以上ない
+- 方向変更可のエッジが両通行で、外部ポイントを端点に持たない
+- 容量ヒント（設定時）が 0 より大きい有限の値で、そのエッジが方向変更可である
 
 ルートを持たないポイント、どこにも結ばれない外部ポイント、要素のないグループ、自分自身へのエッジは、公開後に Flow Control や Operation など下流の中核の動作に影響する。このため、編集途中の下書きであっても保存時に拒否する。
 
@@ -120,6 +124,10 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 | ゲート指定の `node_id` が文書内のノードを指さない | `MISSING_GATE_NODE` | `GATE` | ゲート指定の `node_id` | なし |
 | ゲート指定の `node_id` が外部ポイントを指す | `EXTERNAL_NODE_AS_GATE` | `GATE` | ゲート指定の `node_id` | なし |
 | 同じノードを指すゲート指定が2つ以上ある | `DUPLICATE_GATE` | `GATE` | ゲート指定の `node_id` | なし |
+| 方向変更可のエッジが両通行でない | `DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS` | `EDGE` | エッジ | なし |
+| 方向変更可のエッジが外部ポイントを端点に持つ | `DIRECTION_CHANGEABLE_EXTERNAL_EDGE` | `EDGE` | エッジ | なし |
+| 容量ヒントが 0 以下か、有限の値でない | `INVALID_CAPACITY_HINT` | `EDGE` | エッジ | なし |
+| 容量ヒントを持つエッジが方向変更可でない | `CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE` | `EDGE` | エッジ | なし |
 
 `kind` の列は `VIOLATION_KIND_`、`element_kind` の列は `ELEMENT_KIND_` を省いて書く。
 
@@ -187,7 +195,8 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 | `GateDesignation` | 導出しない（GetGatePoints で供給する） |
 | `GraphEdge`（外部ポイントを端点に持たないもの） | Route（`route_id` = `edge_id`、`source_node_id`→`from_point_id`、`target_node_id`→`to_point_id`） |
 | `EDGE_DIRECTION_ONE_WAY`／`EDGE_DIRECTION_BOTH_WAYS` | `DIRECTION_ATTRIBUTE_ONE_WAY`／`DIRECTION_ATTRIBUTE_BOTH_WAYS` |
-| （容量ヒント） | 未設定で導出（フィールドは今後追加） |
+| `direction_changeable` | `direction_changeable` |
+| `capacity_hint` | `capacity_hint`（入れた値だけ。入れていなければ未設定） |
 
 - ポイント・ルートの識別子はエディタ採番の文書内識別子をそのまま用い、下流（観測・Flow・Line・Guest Service）も同じ識別子で参照する。識別子はイベントのグラフに閉じており、サーバ採番の公開 ID（16 文字 hex）の発番規約の対象外
 - 文書側の `NodeType`・`EdgeDirection` は編集の語彙、共有カーネルの `PointType`・`DirectionAttribute` は供給の語彙として別に定義する（文書スキーマの進化を共有カーネルから独立させる）。対応は上表で定める
@@ -305,6 +314,8 @@ message GraphEdge {
   string target_node_id = 3;
   EdgeDirection direction = 4;
   optional string label = 5;       // 表示名（任意。多言語化はフィールド追加として今後行う）
+  bool direction_changeable = 6;   // 方向変更可（両通行のルートを運用中に一方通行にしてよい）。外部ポイントを端点に持つエッジは持たない
+  optional double capacity_hint = 7;  // 容量ヒント（人/分。0 より大きい有限の値）。方向変更可のエッジにだけ入れる
 }
 
 enum EdgeDirection {
@@ -361,6 +372,10 @@ enum ViolationKind {
   VIOLATION_KIND_MISSING_GATE_NODE = 25;
   VIOLATION_KIND_EXTERNAL_NODE_AS_GATE = 26;
   VIOLATION_KIND_DUPLICATE_GATE = 27;
+  VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS = 28;
+  VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE = 29;
+  VIOLATION_KIND_INVALID_CAPACITY_HINT = 30;
+  VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE = 31;
 }
 
 enum ElementKind {
@@ -620,7 +635,7 @@ message GetGatePointsResponse {
 - ゲート地点もポイントとして設計時にオーサリングする（開閉は運用時の操作であり、観測が OperateGate で直接受ける。Observation）
 - ルートの表示名（`GraphEdge.label`）は任意。未設定のルートはゲスト側が端点ポイント名から合成する（`route_endpoints` を併せて供給）
 - 保存した文書は3つの部分に分けて持つ
-  カーネルは入退出点の向きを含むポイントとルートとゲート指定、ラベルはポイント・グループ・ルートの表示名である
+  カーネルは入退出点の向きを含むポイントと、方向変更可と容量ヒントを含むルートと、ゲート指定である。ラベルはポイント・グループ・ルートの表示名である
   レイアウトは座標と寸法、グループへの所属、グループの親と最小寸法、外部ポイント（表示名と座標を含む）、外部ポイントを端点に持つエッジ（向きと表示名を含む）である
 - グラフ版はカーネル・ラベル・配置（観測点紐づけ・QR 設置箇所）・案内マップレイアウトのスナップショット
   版は、外部へ出る可能性があり、ある程度の頻度で変わる内容を管理する。配置は観測と Guest Service へ供給するため版に含める。案内マップレイアウトも Guest Service を通じてゲストに出るため版に含める（ADR-0110）。レイアウトは管理 UI のエディタとスタッフアプリの会場図の描画にだけ使い、下流のサービスへ渡さないため版に含めない
@@ -628,7 +643,7 @@ message GetGatePointsResponse {
   供給系の配置は公開済みの版から返し、`GetGraph` は下書きの配置を返す
   レイアウトはイベントのグラフごとに版の外へ1つだけ保存し、保存のたびに上書きする。版管理せず、下流のサービスへも供給しない。スタッフアプリへは `GetPublishedGraph` で現在の版に重ねて返す
 - 版の同一性はカーネル・ラベル・配置・案内マップレイアウトの内容で判定する。配置は識別子まで含めて比べるため、QR 設置箇所を消して同じ内容で足し直すと ID が変わる（`qr_location_id` はサーバがランダムに採番する）
-  `draft_revision_id` は2段で求める。まず、カーネルとラベルの要素（ゲート指定を含む）を ID 順に並べて直列化した内容のハッシュ（文書のハッシュ）を求め、下書きとともに保存する。次に、文書のハッシュと、配置を ID 順に並べて直列化した内容と、案内マップレイアウトを直列化した内容の SHA-256 を求め、その先頭 8 バイトを hex で表したものを ID とする。同じ内容は同じ ID になり、要素と配置の順序は ID に影響しない。ゲート指定のない文書の ID は `gates` を足す前と同じになる。`SaveGraph` は同じ文書の再保存に対して同じ `GraphMeta` を返す（冪等）
+  `draft_revision_id` は2段で求める。まず、カーネルとラベルの要素（ゲート指定を含む）を ID 順に並べて直列化した内容のハッシュ（文書のハッシュ）を求め、下書きとともに保存する。次に、文書のハッシュと、配置を ID 順に並べて直列化した内容と、案内マップレイアウトを直列化した内容の SHA-256 を求め、その先頭 8 バイトを hex で表したものを ID とする。同じ内容は同じ ID になり、要素と配置の順序は ID に影響しない。ゲート指定のない文書の ID は `gates` を足す前と同じになる。方向変更可のエッジも容量ヒントもない文書の ID は、`direction_changeable` と `capacity_hint` を足す前と同じになる。`SaveGraph` は同じ文書の再保存に対して同じ `GraphMeta` を返す（冪等）
   配置の編集は、保存してある文書のハッシュと編集後の配置から `draft_revision_id` を求め直し、応答の `GraphMeta` で返す
   レイアウトだけの変更は ID を変えない。要素の移動・寸法の変更・入れ子の付け替え、外部ポイントとのエッジを向きの同じ別の外部ポイントへ付け替えること、そのエッジの表示名の変更がこれに当たる。外部ポイントとの接続の追加・削除と向きの変更は、入退出点の向きが変わるため ID を変える
   `PublishRevision` は公開時点の `draft_revision_id` をそのまま `revision_id` とする。`draft_revision_id` と `revision_id` が異なるとき、公開版に対して未公開の編集がある（編集中）とみなす。配置だけ、または案内マップレイアウトだけを変えた下書きも編集中とみなす。編集後に公開版と同じ内容へ戻した下書きと、レイアウトだけを変えた下書きは編集中とみなさない
