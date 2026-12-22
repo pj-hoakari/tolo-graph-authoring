@@ -1,5 +1,9 @@
 # tolo-graph-authoring
 
+会場のグラフ（ポイントとルート）を編集・公開し、ほかのサービスへ供給するサービス（`tolo.graph.v1`）  
+観測点の紐づけ、QR 設置箇所、案内マップレイアウトも管理する  
+仕様は [docs/graph_authoring_spec.md](docs/graph_authoring_spec.md) にある
+
 ## 開発
 
 ### セットアップ
