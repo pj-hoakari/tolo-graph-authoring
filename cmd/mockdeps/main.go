@@ -142,9 +142,12 @@ func (tenantService) GetEvent(
 	}
 
 	return &tenantv1.GetEventResponse{Event: &tenantv1.Event{
-		EventId:  eventPublicID,
-		TenantId: tenantPublicID,
-		Name:     "Development Event",
-		Status:   tenantv1.EventStatus_EVENT_STATUS_OPEN,
+		EventId:   eventPublicID,
+		TenantId:  tenantPublicID,
+		Name:      "Development Event",
+		Status:    tenantv1.EventStatus_EVENT_STATUS_OPEN,
+		VenueName: "",
+		StartsAt:  nil,
+		EndsAt:    nil,
 	}}, nil
 }
