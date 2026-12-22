@@ -284,7 +284,7 @@ func TestSaveGraph(t *testing.T) {
 					{EdgeId: "one-way", SourceNodeId: "n1", TargetNodeId: "n2", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_ONE_WAY, DirectionChangeable: true},
 					{EdgeId: "fixed", SourceNodeId: "n2", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, CapacityHint: proto.Float64(20)},
 					{EdgeId: "empty", SourceNodeId: "n1", TargetNodeId: "n2", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, DirectionChangeable: true, CapacityHint: proto.Float64(0)},
-					{EdgeId: "in", SourceNodeId: "outside", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, DirectionChangeable: true},
+					{EdgeId: "in", SourceNodeId: "outside", TargetNodeId: "n1", Direction: graphv1.EdgeDirection_EDGE_DIRECTION_BOTH_WAYS, DirectionChangeable: true, CapacityHint: proto.Float64(20)},
 				},
 			},
 		}
@@ -310,9 +310,9 @@ func TestSaveGraph(t *testing.T) {
 
 		want := &graphv1.GraphViolations{Violations: []*graphv1.GraphViolation{
 			{Kind: graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS, ElementKind: edge, ElementId: "one-way"},
-			{Kind: graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE, ElementKind: edge, ElementId: "fixed"},
 			{Kind: graphv1.ViolationKind_VIOLATION_KIND_INVALID_CAPACITY_HINT, ElementKind: edge, ElementId: "empty"},
 			{Kind: graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE, ElementKind: edge, ElementId: "in"},
+			{Kind: graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_EXTERNAL_EDGE, ElementKind: edge, ElementId: "in"},
 		}}
 		if !proto.Equal(got, want) {
 			t.Errorf("SaveGraph() error detail = %v, want %v", got, want)
