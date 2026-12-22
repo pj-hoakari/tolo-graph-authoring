@@ -53,7 +53,7 @@ var protoViolationKinds = map[domain.ViolationKind]graphv1.ViolationKind{
 	domain.ViolationKindDirectionChangeableWithoutBothWays:     graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS,
 	domain.ViolationKindDirectionChangeableExternalEdge:        graphv1.ViolationKind_VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE,
 	domain.ViolationKindInvalidCapacityHint:                    graphv1.ViolationKind_VIOLATION_KIND_INVALID_CAPACITY_HINT,
-	domain.ViolationKindCapacityHintWithoutDirectionChangeable: graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE,
+	domain.ViolationKindCapacityHintExternalEdge:               graphv1.ViolationKind_VIOLATION_KIND_CAPACITY_HINT_EXTERNAL_EDGE,
 }
 
 var protoElementKinds = map[domain.ElementKind]graphv1.ElementKind{

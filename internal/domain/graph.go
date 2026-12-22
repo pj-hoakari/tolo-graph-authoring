@@ -243,11 +243,6 @@ func (d GraphDocument) validate() error {
 			if !finite(edge.CapacityHint) || *edge.CapacityHint <= 0 {
 				violations.add(ViolationKindInvalidCapacityHint, ElementKindEdge, edge.ID, nil, "edge %q has a capacity hint that is not a positive finite number", edge.ID)
 			}
-
-			if !edge.DirectionChangeable {
-				violations.add(ViolationKindCapacityHintWithoutDirectionChangeable, ElementKindEdge, edge.ID, nil,
-					"edge %q has a capacity hint but is not direction changeable", edge.ID)
-			}
 		}
 
 		source, sourceFound := nodes[edge.SourceNodeID]
@@ -281,6 +276,12 @@ func (d GraphDocument) validate() error {
 			if edge.DirectionChangeable {
 				violations.add(ViolationKindDirectionChangeableExternalEdge, ElementKindEdge, edge.ID, nil,
 					"edge %q to an external node is direction changeable", edge.ID)
+			}
+
+			// 外部ポイントとのエッジはルートにならないので、容量ヒントを持たせない（ADR-0178）
+			if edge.CapacityHint != nil {
+				violations.add(ViolationKindCapacityHintExternalEdge, ElementKindEdge, edge.ID, nil,
+					"edge %q to an external node has a capacity hint", edge.ID)
 			}
 
 			linked[edge.SourceNodeID], linked[edge.TargetNodeID] = true, true
@@ -376,7 +377,7 @@ const (
 	ViolationKindDirectionChangeableWithoutBothWays
 	ViolationKindDirectionChangeableExternalEdge
 	ViolationKindInvalidCapacityHint
-	ViolationKindCapacityHintWithoutDirectionChangeable
+	ViolationKindCapacityHintExternalEdge
 )
 
 type ElementKind int
