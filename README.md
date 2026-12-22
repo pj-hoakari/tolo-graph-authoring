@@ -1,5 +1,9 @@
 # tolo-graph-authoring
 
+会場のグラフ（ポイントとルート）を編集・公開し、ほかのサービスへ供給するサービス（`tolo.graph.v1`）  
+観測点の紐づけ、QR 設置箇所、案内マップレイアウトも管理する  
+仕様は [docs/graph_authoring_spec.md](docs/graph_authoring_spec.md) にある
+
 ## 開発
 
 ### セットアップ
@@ -62,9 +66,9 @@ Compose は他サービスを起動せず、`mockdeps` が依存先の代わり�
 | `INTERNAL_JWKS_URL` | `http://gateway:8080/.well-known/jwks.json` | 内部 JWT の検証に使う JWKS の取得先 |
 | `INTERNAL_JWT_ISSUER` | `service-gateway` | 内部 JWT に期待する `iss` |
 | `INTERNAL_JWT_AUDIENCE` | `tolo-graph-authoring` | 内部 JWT に期待する `aud` |
-| `TENANT_MANAGEMENT_URL` | なし（必須） | `TenantService.GetEvent` の送り先。Service Gateway の内部用受信口を指す（Compose では `mockdeps` の `http://mockdeps:8080`） |
-| `TOLO_GRAPH_MAX_NODES` | `20` | 公開できる版のポイント数の上限。Flow Control の同名の環境変数と同じ値にする |
-| `TOLO_GRAPH_MAX_EDGES` | `100` | 公開できる版のルート数の上限。Flow Control の同名の環境変数と同じ値にする |
+| `TENANT_MANAGEMENT_URL` | なし（必須） | `TenantService.GetEvent` の送り先。Service Gateway の内部用 listener を指す（Compose では `mockdeps` の `http://mockdeps:8080`） |
+| `TOLO_GRAPH_MAX_NODES` | `20` | 公開できるグラフ版のポイント数の上限。Flow Control の同名の環境変数と同じ値にする |
+| `TOLO_GRAPH_MAX_EDGES` | `100` | 公開できるグラフ版のルート数の上限。Flow Control の同名の環境変数と同じ値にする |
 | `LOG_LEVEL` | `info` | ログに出力する最小レベル。`debug`／`info`／`warn`（`warning` も同義）／`error`／`critical` を取り、未知の値ならサーバーは起動しない |
 | `GOOGLE_CLOUD_PROJECT` | なし | 設定するとログの `logging.googleapis.com/trace` を `projects/<project>/traces/<trace_id>` 形式にし、Cloud Logging でトレースと相関させる。未設定なら素のトレース ID を出力する |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | なし | どちらかを設定したときだけ OTLP/HTTP で span を export する。未設定ならトレーシングは無効 |
@@ -135,7 +139,7 @@ go tool jwtgen -audience tolo-graph-authoring -token-use event_access -tenant-pu
 ### 案内マップレイアウトの取り込み
 
 `cmd/importguidemap` は、tolo-web の fixture（`src/mocks/fixtures/guideMapLayout.json`）と同じ形式の JSON を読み、`SaveGuideMapLayout` で下書きに保存する（開発専用）  
-案内マップエディタはまだこのサービスにつながっていないので、通しで確かめるときの案内マップレイアウトはこれで入れる  
+tolo-web の案内マップエディタを使わずに案内マップレイアウトを入れるときに使う  
 名前と説明が文字列のときは `-lang`（既定 `ja`）の言語の表示名として保存する  
 参照するポイント、ルート、グループは、保存済みのグラフ文書にある必要がある
 
@@ -201,4 +205,4 @@ oras pull ghcr.io/<owner>/<repo>-proto:latest -o proto
 取得した `.proto` は `buf` や `protoc` の入力としてそのまま利用できる
 
 `tolo/kernel/v1/kernel.proto` はこのアーティファクトに含まれない  
-`kernel.proto` は、go.mod が参照する `github.com/pj-hoakari/tolo-kernel-proto` と同じ版を `ghcr.io/pj-hoakari/tolo-kernel-proto` から取得する
+`kernel.proto` は、go.mod が参照する `github.com/pj-hoakari/tolo-kernel-proto` と同じバージョンを `ghcr.io/pj-hoakari/tolo-kernel-proto` から取得する
