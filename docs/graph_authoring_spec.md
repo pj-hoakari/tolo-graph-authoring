@@ -63,8 +63,8 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - 入退出点: 外部ポイントとエッジで結ばれた、外部ポイント以外のノード。ノード種別は自身のものを保つ。向きは外部ポイントとのエッジから決まる。外部ポイントからの一方通行だけなら入場、外部ポイントへの一方通行だけなら退場、両通行のエッジを持つか入場と退場の両方の接続を持つなら入退場とする
 - グループ（`NodeGroup`）: レイアウト用のまとまり（フロア等）。`group_id` は文書内一意。`parent_group_id` で親グループを指して入れ子にできる（任意）。`min_width`／`min_height` は、エディタが子要素に合わせて決める寸法の下限（任意）。グラフ構造へは影響しない
 - エッジ（`GraphEdge`）: `edge_id` はエディタ採番で文書内一意。公開後はそのまま `route_id` になる。端点はノードのみ（グループを端点にしない）。`direction` は一方通行（source→target）または両通行。`label` は表示名（任意）。外部ポイントを端点に持つエッジは入退出点の向きを表すだけで、ルートにならない
-- 方向変更可（`GraphEdge.direction_changeable`）: 両通行のルートを運用中に一方通行にしてよいことを表す。運営者がルートごとに設定する。Flow Control の一方通行化と解除の提案は、方向変更可のルートにだけ出る（ADR-0172）
-- 容量ヒント（`GraphEdge.capacity_hint`）: 運営者が入れるルートの容量（人/分）。任意で、方向変更可のルートにだけ入れられる。入れないルートの容量ヒントは、観測が危険フラグと履歴から決める（Observation）
+- 方向変更可（`GraphEdge.direction_changeable`）: 両通行のルートを運用中に一方通行にしてよいことを表す。運営者がルートごとに設定する。Flow Control の一方通行化と解除の提案は、方向変更可のルートにだけ出る（ADR-0172、ADR-0178）
+- 容量ヒント（`GraphEdge.capacity_hint`）: 運営者が入れるルートの容量（人/分）。任意で、外部ポイントを端点に持たないエッジ（ルート）に入れられる。方向変更可かどうかによらない。入れないルートの容量ヒントは、観測が危険フラグと履歴から決める（ADR-0178。Observation）
 - レイアウト（`Layout`）: エディタ上の位置と寸法。表示用途のみ。ポイントと外部ポイントは中心の座標、グループは左上の座標で表し、グループに属する要素の座標は親グループからの相対座標とする。サーバは送られた値をそのまま保存し、座標の意味を解釈しない。ゲスト向けの地図はエディタのレイアウトとは別の案内マップレイアウトで描く（ADR-0110）
 - ゲート指定（`GateDesignation`）: 設計時にポイントをゲートに指定する。`node_id` で外部ポイント以外のノードを指し、同じノードを2回指さない。ゲートの属性は `GateDesignation` へのフィールドの追加として足す。サービスレートと開閉は運用時の操作であり、ゲート指定には持たない（ADR-0166）
 
@@ -89,7 +89,7 @@ GetQrLocations と GetGuideMapLayout は `tenant_id` も必須で受け取る。
 - ゲート指定の `node_id` が文書内のノードを指し、そのノードが外部ポイントでない
 - 同じノードを指すゲート指定が2つ以上ない
 - 方向変更可のエッジが両通行で、外部ポイントを端点に持たない
-- 容量ヒント（設定時）が 0 より大きい有限の値で、そのエッジが方向変更可である
+- 容量ヒント（設定時）が 0 より大きい有限の値で、そのエッジが外部ポイントを端点に持たない
 
 ルートを持たないポイント、どこにも結ばれない外部ポイント、要素のないグループ、自分自身へのエッジは、公開後に Flow Control や Operation など下流の中核の動作に影響する。このため、編集途中の下書きであっても保存時に拒否する。
 
@@ -127,7 +127,7 @@ ID が空か重複する要素は、以降の検査の対象にしない（重�
 | 方向変更可のエッジが両通行でない | `DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS` | `EDGE` | エッジ | なし |
 | 方向変更可のエッジが外部ポイントを端点に持つ | `DIRECTION_CHANGEABLE_EXTERNAL_EDGE` | `EDGE` | エッジ | なし |
 | 容量ヒントが 0 以下か、有限の値でない | `INVALID_CAPACITY_HINT` | `EDGE` | エッジ | なし |
-| 容量ヒントを持つエッジが方向変更可でない | `CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE` | `EDGE` | エッジ | なし |
+| 容量ヒントを持つエッジが外部ポイントを端点に持つ | `CAPACITY_HINT_EXTERNAL_EDGE` | `EDGE` | エッジ | なし |
 
 `kind` の列は `VIOLATION_KIND_`、`element_kind` の列は `ELEMENT_KIND_` を省いて書く。
 
@@ -315,7 +315,7 @@ message GraphEdge {
   EdgeDirection direction = 4;
   optional string label = 5;       // 表示名（任意。多言語化はフィールド追加として今後行う）
   bool direction_changeable = 6;   // 方向変更可（両通行のルートを運用中に一方通行にしてよい）。外部ポイントを端点に持つエッジは持たない
-  optional double capacity_hint = 7;  // 容量ヒント（人/分。0 より大きい有限の値）。方向変更可のエッジにだけ入れる
+  optional double capacity_hint = 7;  // 容量ヒント（人/分。0 より大きい有限の値）。外部ポイントを端点に持つエッジは持たない
 }
 
 enum EdgeDirection {
@@ -375,7 +375,8 @@ enum ViolationKind {
   VIOLATION_KIND_DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS = 28;
   VIOLATION_KIND_DIRECTION_CHANGEABLE_EXTERNAL_EDGE = 29;
   VIOLATION_KIND_INVALID_CAPACITY_HINT = 30;
-  VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE = 31;
+  VIOLATION_KIND_CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE = 31 [deprecated = true];  // 使用しない
+  VIOLATION_KIND_CAPACITY_HINT_EXTERNAL_EDGE = 32;
 }
 
 enum ElementKind {
