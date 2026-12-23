@@ -20,6 +20,13 @@ service GraphAuthoringService {
       token_uses: "event_access"
     };
   }
+  rpc UnmapObservationPoint(UnmapObservationPointRequest) returns (UnmapObservationPointResponse) {
+    option (authz.v1.auth_policy) = {
+      level: AUTH_LEVEL_AUTHENTICATED
+      required_scopes: "events.manage"
+      token_uses: "event_access"
+    };
+  }
   rpc AddQrLocation(AddQrLocationRequest) returns (AddQrLocationResponse) {
     option (authz.v1.auth_policy) = {
       level: AUTH_LEVEL_AUTHENTICATED
@@ -220,6 +227,15 @@ message MapObservationPointRequest {
 message MapObservationPointResponse {
   ObservationPointMapping mapping = 1;
   GraphMeta meta = 2;
+}
+
+message UnmapObservationPointRequest {
+  string event_id = 1;
+  string observation_point_id = 2;
+}
+
+message UnmapObservationPointResponse {
+  GraphMeta meta = 1;
 }
 
 message QrLocation {

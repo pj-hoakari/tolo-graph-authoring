@@ -8,15 +8,16 @@ import (
 
 // GraphAuthoringServicePolicies is the effective policy of every procedure of tolo.graph.v1.GraphAuthoringService.
 var GraphAuthoringServicePolicies = authz.Policies{
-	GraphAuthoringServiceSaveGraphProcedure:           {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceMapObservationPointProcedure: {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceAddQrLocationProcedure:       {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceUpdateQrLocationProcedure:    {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceRemoveQrLocationProcedure:    {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceSaveGuideMapLayoutProcedure:  {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceGetGraphProcedure:            {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServicePublishRevisionProcedure:     {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
-	GraphAuthoringServiceGetPublishedGraphProcedure:   {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceSaveGraphProcedure:             {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceMapObservationPointProcedure:   {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceUnmapObservationPointProcedure: {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceAddQrLocationProcedure:         {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceUpdateQrLocationProcedure:      {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceRemoveQrLocationProcedure:      {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceSaveGuideMapLayoutProcedure:    {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceGetGraphProcedure:              {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServicePublishRevisionProcedure:       {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.manage"}, TokenUses: []string{"event_access"}},
+	GraphAuthoringServiceGetPublishedGraphProcedure:     {Level: authz.LevelAuthenticated, RequiredScopes: []string{"events.read"}, TokenUses: []string{"event_access"}},
 }
 
 // GraphSupplyServicePolicies is the effective policy of every procedure of tolo.graph.v1.GraphSupplyService.
