@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/pj-hoakari/tolo-graph-authoring/internal/domain"
+	"github.com/pj-hoakari/tolo-graph-authoring/internal/repository"
 )
 
 var anchorKindNames = map[domain.AnchorKind]string{
@@ -52,4 +53,15 @@ func (r *PostgresGraphRepository) SaveObservationPointMapping(
 		anchorKindNames[mapping.Anchor.Kind], mapping.Anchor.ElementID, mapping.Anchor.RoutePosition)
 
 	return requireRowWritten(result, err, "save observation point mapping")
+}
+
+func (r *PostgresGraphRepository) RemoveObservationPointMapping(
+	ctx context.Context, graph domain.GraphRef, observationPointID string,
+) error {
+	result, err := r.executor(ctx).ExecContext(ctx, `
+		DELETE FROM observation_point_mappings
+		WHERE event_public_id = $1 AND tenant_public_id = $2 AND observation_point_id = $3`,
+		graph.EventPublicID, graph.TenantPublicID, observationPointID)
+
+	return requireRowFound(result, err, "remove observation point mapping", repository.ErrObservationPointMappingNotFound)
 }

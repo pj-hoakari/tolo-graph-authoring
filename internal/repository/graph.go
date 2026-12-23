@@ -10,9 +10,10 @@ import (
 )
 
 var (
-	ErrGraphNotFound      = errors.New("graph not found")
-	ErrQrLocationNotFound = errors.New("QR location not found")
-	ErrRevisionNotFound   = errors.New("revision not found")
+	ErrGraphNotFound                   = errors.New("graph not found")
+	ErrObservationPointMappingNotFound = errors.New("observation point mapping not found")
+	ErrQrLocationNotFound              = errors.New("QR location not found")
+	ErrRevisionNotFound                = errors.New("revision not found")
 )
 
 type GraphRepository interface {
@@ -27,6 +28,7 @@ type GraphRepository interface {
 	FindRevision(ctx context.Context, eventPublicID, revisionID string) (domain.PublishedRevision, error)
 	FindLayout(ctx context.Context, graph domain.GraphRef) (domain.GraphLayout, error)
 	SaveObservationPointMapping(ctx context.Context, graph domain.GraphRef, mapping domain.ObservationPointMapping) error
+	RemoveObservationPointMapping(ctx context.Context, graph domain.GraphRef, observationPointID string) error
 	FindPlacements(ctx context.Context, graph domain.GraphRef) (domain.Placements, error)
 	AddQrLocation(ctx context.Context, graph domain.GraphRef, location domain.QrLocation) error
 	UpdateQrLocation(ctx context.Context, graph domain.GraphRef, location domain.QrLocation) error

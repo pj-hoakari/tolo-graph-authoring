@@ -69,6 +69,7 @@ var clientErrors = []struct {
 	{domain.ErrGuideMapLayoutTargetNotFound, connectrpc.CodeFailedPrecondition, "guide map layout target is not in the graph"},
 	{domain.ErrPlacementConflict, connectrpc.CodeFailedPrecondition, "camera mapping and QR location cannot share a graph element"},
 	{repository.ErrGraphNotFound, connectrpc.CodeNotFound, "graph not found"},
+	{repository.ErrObservationPointMappingNotFound, connectrpc.CodeNotFound, "observation point mapping not found"},
 	{repository.ErrQrLocationNotFound, connectrpc.CodeNotFound, "QR location not found"},
 	{repository.ErrRevisionNotFound, connectrpc.CodeNotFound, "revision not found"},
 	{dbinfra.ErrTransactionAborted, connectrpc.CodeAborted, "transaction aborted; retry the request"},

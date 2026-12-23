@@ -189,6 +189,20 @@ func (mr *MockGraphRepositoryMockRecorder) Publish(ctx, graph, placements any) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Publish", reflect.TypeOf((*MockGraphRepository)(nil).Publish), ctx, graph, placements)
 }
 
+// RemoveObservationPointMapping mocks base method.
+func (m *MockGraphRepository) RemoveObservationPointMapping(ctx context.Context, graph domain.GraphRef, observationPointID string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveObservationPointMapping", ctx, graph, observationPointID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RemoveObservationPointMapping indicates an expected call of RemoveObservationPointMapping.
+func (mr *MockGraphRepositoryMockRecorder) RemoveObservationPointMapping(ctx, graph, observationPointID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveObservationPointMapping", reflect.TypeOf((*MockGraphRepository)(nil).RemoveObservationPointMapping), ctx, graph, observationPointID)
+}
+
 // RemoveQrLocation mocks base method.
 func (m *MockGraphRepository) RemoveQrLocation(ctx context.Context, graph domain.GraphRef, qrLocationID string) error {
 	m.ctrl.T.Helper()

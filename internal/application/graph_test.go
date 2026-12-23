@@ -947,6 +947,60 @@ func TestMapObservationPointRejectsUnauthorizedContext(t *testing.T) {
 	}
 }
 
+func unmapObservationPoint(ctx context.Context, graphs repository.GraphRepository) (domain.GraphMeta, error) {
+	return application.NewGraphService(graphs, fakeTransactor{}, activeEvent).UnmapObservationPoint(ctx, application.UnmapObservationPointInput{
+		EventPublicID:      eventID,
+		ObservationPointID: "cam-1",
+	})
+}
+
+func TestUnmapObservationPointSavesNewDraftRevisionIDUnderLockInOneTransaction(t *testing.T) {
+	t.Parallel()
+
+	draft := draftKernel(t, tenantID, document("n1"))
+
+	graphs := NewMockGraphRepository(gomock.NewController(t))
+	meta, followUp := expectDraftRevisionIDSaved(t, graphs, draft, domain.Placements{})
+	gomock.InOrder(append([]any{
+		graphs.EXPECT().FindDraftKernelForUpdate(inTransaction, tenantID, eventID).Return(draft, nil),
+		graphs.EXPECT().RemoveObservationPointMapping(inTransaction, draft.GraphRef, "cam-1").Return(nil),
+	}, followUp...)...)
+
+	got, err := unmapObservationPoint(eventContext(tenantID, eventID), graphs)
+	if err != nil {
+		t.Fatalf("UnmapObservationPoint() error = %v", err)
+	}
+
+	if got != meta {
+		t.Errorf("UnmapObservationPoint() = %+v, want %+v", got, meta)
+	}
+}
+
+func TestUnmapObservationPointOfUnknownIDSavesNothing(t *testing.T) {
+	t.Parallel()
+
+	draft := draftKernel(t, tenantID, document("n1"))
+
+	graphs := NewMockGraphRepository(gomock.NewController(t))
+	graphs.EXPECT().FindDraftKernelForUpdate(inTransaction, tenantID, eventID).Return(draft, nil)
+	graphs.EXPECT().RemoveObservationPointMapping(inTransaction, draft.GraphRef, "cam-1").Return(repository.ErrObservationPointMappingNotFound)
+
+	if _, err := unmapObservationPoint(eventContext(tenantID, eventID), graphs); !errors.Is(err, repository.ErrObservationPointMappingNotFound) {
+		t.Errorf("UnmapObservationPoint() error = %v, want %v", err, repository.ErrObservationPointMappingNotFound)
+	}
+}
+
+func TestUnmapObservationPointRejectsGraphOfAnotherTenant(t *testing.T) {
+	t.Parallel()
+
+	graphs := NewMockGraphRepository(gomock.NewController(t))
+	graphs.EXPECT().FindDraftKernelForUpdate(inTransaction, tenantID, eventID).Return(draftKernel(t, "ffffffffffffffff", document("n1")), nil)
+
+	if _, err := unmapObservationPoint(eventContext(tenantID, eventID), graphs); !errors.Is(err, tenantctx.ErrMismatch) {
+		t.Errorf("UnmapObservationPoint() error = %v, want %v", err, tenantctx.ErrMismatch)
+	}
+}
+
 func TestGetObservationPointMappingsServesMappingsOfTheRequestedRevision(t *testing.T) {
 	t.Parallel()
 
