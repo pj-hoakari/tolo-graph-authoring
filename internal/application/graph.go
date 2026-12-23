@@ -62,6 +62,15 @@ type MapObservationPointUseCase interface {
 	MapObservationPoint(context.Context, MapObservationPointInput) (MappedObservationPoint, error)
 }
 
+type UnmapObservationPointInput struct {
+	EventPublicID      string
+	ObservationPointID string
+}
+
+type UnmapObservationPointUseCase interface {
+	UnmapObservationPoint(context.Context, UnmapObservationPointInput) (domain.GraphMeta, error)
+}
+
 type GetObservationPointMappingsInput struct {
 	EventPublicID string
 	RevisionID    string
@@ -202,6 +211,7 @@ type GraphSupplyUseCases interface {
 type GraphUseCases interface {
 	SaveGraphUseCase
 	MapObservationPointUseCase
+	UnmapObservationPointUseCase
 	AddQrLocationUseCase
 	UpdateQrLocationUseCase
 	RemoveQrLocationUseCase
@@ -501,6 +511,12 @@ func (s *GraphService) MapObservationPoint(ctx context.Context, input MapObserva
 	}
 
 	return MappedObservationPoint{Mapping: input.Mapping, Meta: meta}, nil
+}
+
+func (s *GraphService) UnmapObservationPoint(ctx context.Context, input UnmapObservationPointInput) (domain.GraphMeta, error) {
+	return s.editGraph(ctx, input.EventPublicID, func(ctx context.Context, draft domain.DraftKernel) error {
+		return s.graphs.RemoveObservationPointMapping(ctx, draft.GraphRef, input.ObservationPointID)
+	})
 }
 
 func (s *GraphService) AddQrLocation(ctx context.Context, input AddQrLocationInput) (PlacedQrLocation, error) {

@@ -41,6 +41,11 @@ func TestEditingRequiresAnEditableEventOfTheTenant(t *testing.T) {
 
 			return err
 		},
+		"UnmapObservationPoint": func(s *application.GraphService) error {
+			_, err := s.UnmapObservationPoint(eventContext(tenantID, eventID), application.UnmapObservationPointInput{EventPublicID: eventID, ObservationPointID: "cam-1"})
+
+			return err
+		},
 		"PublishRevision": func(s *application.GraphService) error {
 			_, err := s.PublishRevision(eventContext(tenantID, eventID), application.PublishRevisionInput{EventPublicID: eventID})
 

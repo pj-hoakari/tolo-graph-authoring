@@ -106,7 +106,7 @@ func (r *PostgresGraphRepository) UpdateQrLocation(ctx context.Context, graph do
 		graph.EventPublicID, graph.TenantPublicID, location.ID, location.Name, location.Kind,
 		anchorKindNames[location.Anchor.Kind], location.Anchor.ElementID, location.Anchor.RoutePosition)
 
-	return requireQrLocationFound(result, err, "update QR location")
+	return requireRowFound(result, err, "update QR location", repository.ErrQrLocationNotFound)
 }
 
 func (r *PostgresGraphRepository) RemoveQrLocation(ctx context.Context, graph domain.GraphRef, qrLocationID string) error {
@@ -115,7 +115,7 @@ func (r *PostgresGraphRepository) RemoveQrLocation(ctx context.Context, graph do
 		WHERE event_public_id = $1 AND tenant_public_id = $2 AND qr_location_id = $3`,
 		graph.EventPublicID, graph.TenantPublicID, qrLocationID)
 
-	return requireQrLocationFound(result, err, "remove QR location")
+	return requireRowFound(result, err, "remove QR location", repository.ErrQrLocationNotFound)
 }
 
 func (r *PostgresGraphRepository) SaveGuideMapLayout(ctx context.Context, graph domain.GraphRef, layout domain.GuideMapLayout) error {
@@ -131,7 +131,7 @@ func (r *PostgresGraphRepository) SaveGuideMapLayout(ctx context.Context, graph 
 	return requireRowWritten(result, err, "save guide map layout")
 }
 
-func requireQrLocationFound(result sql.Result, err error, operation string) error {
+func requireRowFound(result sql.Result, err error, operation string, notFound error) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", operation, err)
 	}
@@ -142,7 +142,7 @@ func requireQrLocationFound(result sql.Result, err error, operation string) erro
 	}
 
 	if affected == 0 {
-		return repository.ErrQrLocationNotFound
+		return notFound
 	}
 
 	return nil

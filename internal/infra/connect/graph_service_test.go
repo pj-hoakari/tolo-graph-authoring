@@ -71,6 +71,10 @@ func (nopGraphRepository) SaveObservationPointMapping(context.Context, domain.Gr
 	return nil
 }
 
+func (nopGraphRepository) RemoveObservationPointMapping(context.Context, domain.GraphRef, string) error {
+	return nil
+}
+
 func (nopGraphRepository) FindPlacements(context.Context, domain.GraphRef) (domain.Placements, error) {
 	return domain.Placements{}, nil
 }
@@ -547,6 +551,67 @@ func TestMapObservationPoint(t *testing.T) {
 	}
 }
 
+func TestUnmapObservationPoint(t *testing.T) {
+	t.Parallel()
+
+	graphs := application.NewGraphService(qrLocationRepository{
+		draftGraphRepository: draftGraphRepository{
+			nopGraphRepository: nopGraphRepository{},
+			draft: domain.GraphDocument{
+				Nodes: []domain.Node{{ID: "gate", Type: domain.NodeTypeTransitOnly}, {ID: "hall", Type: domain.NodeTypeGoal}},
+				Edges: []domain.Edge{{ID: "e1", SourceNodeID: "gate", TargetNodeID: "hall", Direction: domain.EdgeDirectionOneWay}},
+			},
+		},
+		placements: &domain.Placements{
+			Mappings: []domain.ObservationPointMapping{{ObservationPointID: "cam-1", Anchor: domain.GraphAnchor{Kind: domain.AnchorKindRoute, ElementID: "e1"}}},
+		},
+		published: &publishedPlacements{revisions: map[string]domain.Placements{}},
+	}, inlineTransactor{}, callerTenantEvents{})
+	authorization, keys := mintJWT(t, jwtgen.Config{
+		TokenUse:       internaljwt.TokenUseEventAccess,
+		TenantPublicID: "a1b2c3d4e5f60718",
+		EventPublicID:  "fedcba9876543210",
+		Scope:          "events.manage events.read",
+	})
+	httpServer := httptest.NewServer(newTestHandler(t, keys, graphs))
+	t.Cleanup(httpServer.Close)
+	client := graphv1connect.NewGraphAuthoringServiceClient(connectrpc.NewClient(connecthttp.NewTransport(httpServer.Client(), httpServer.URL)))
+
+	authorized := func() context.Context {
+		ctx, info := connectrpc.NewClientContext(context.Background())
+		info.RequestHeader().Set("Authorization", authorization)
+
+		return ctx
+	}
+	unmap := func(observationPointID string) (*graphv1.UnmapObservationPointResponse, error) {
+		return client.UnmapObservationPoint(authorized(), &graphv1.UnmapObservationPointRequest{EventId: "fedcba9876543210", ObservationPointId: observationPointID})
+	}
+
+	for _, observationPointID := range []string{"unknown", ""} {
+		if _, err := unmap(observationPointID); connectrpc.CodeOf(err) != connectrpc.CodeNotFound {
+			t.Errorf("UnmapObservationPoint(%q) error = %v, want code %v", observationPointID, err, connectrpc.CodeNotFound)
+		}
+	}
+
+	unmapped, err := unmap("cam-1")
+	if err != nil {
+		t.Fatalf("UnmapObservationPoint() error = %v", err)
+	}
+
+	graph, err := client.GetGraph(authorized(), &graphv1.GetGraphRequest{EventId: "fedcba9876543210"})
+	if err != nil {
+		t.Fatalf("GetGraph() error = %v", err)
+	}
+
+	if len(graph.GetObservationPointMappings()) != 0 {
+		t.Errorf("GetGraph() mappings = %v, want none", graph.GetObservationPointMappings())
+	}
+
+	if !proto.Equal(graph.GetMeta(), unmapped.GetMeta()) {
+		t.Errorf("GetGraph() meta = %v, want the meta of the last edit %v", graph.GetMeta(), unmapped.GetMeta())
+	}
+}
+
 type storedGraphRepository struct {
 	nopGraphRepository
 
@@ -860,6 +925,19 @@ func (r qrLocationRepository) FindRevision(_ context.Context, eventPublicID, rev
 	}
 
 	return domain.PublishedRevision{TenantPublicID: "a1b2c3d4e5f60718", EventPublicID: eventPublicID, RevisionID: revisionID, Placements: placements}, nil
+}
+
+func (r qrLocationRepository) RemoveObservationPointMapping(_ context.Context, _ domain.GraphRef, observationPointID string) error {
+	i := slices.IndexFunc(r.placements.Mappings, func(stored domain.ObservationPointMapping) bool {
+		return stored.ObservationPointID == observationPointID
+	})
+	if i < 0 {
+		return repository.ErrObservationPointMappingNotFound
+	}
+
+	r.placements.Mappings = slices.Delete(r.placements.Mappings, i, i+1)
+
+	return nil
 }
 
 func (r qrLocationRepository) AddQrLocation(_ context.Context, _ domain.GraphRef, location domain.QrLocation) error {

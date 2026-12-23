@@ -118,6 +118,20 @@ func (s *GraphService) MapObservationPoint(
 	}, nil
 }
 
+func (s *GraphService) UnmapObservationPoint(
+	ctx context.Context, req *graphv1.UnmapObservationPointRequest,
+) (*graphv1.UnmapObservationPointResponse, error) {
+	meta, err := s.graphService.UnmapObservationPoint(ctx, application.UnmapObservationPointInput{
+		EventPublicID:      req.GetEventId(),
+		ObservationPointID: req.GetObservationPointId(),
+	})
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+
+	return &graphv1.UnmapObservationPointResponse{Meta: graphMetaToProto(meta)}, nil
+}
+
 func (s *GraphService) AddQrLocation(
 	ctx context.Context, req *graphv1.AddQrLocationRequest,
 ) (*graphv1.AddQrLocationResponse, error) {

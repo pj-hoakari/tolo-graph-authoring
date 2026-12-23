@@ -33,6 +33,9 @@ const (
 	// GraphAuthoringServiceMapObservationPointProcedure is the procedure name of the
 	// GraphAuthoringService's MapObservationPoint RPC.
 	GraphAuthoringServiceMapObservationPointProcedure = "/tolo.graph.v1.GraphAuthoringService/MapObservationPoint"
+	// GraphAuthoringServiceUnmapObservationPointProcedure is the procedure name of the
+	// GraphAuthoringService's UnmapObservationPoint RPC.
+	GraphAuthoringServiceUnmapObservationPointProcedure = "/tolo.graph.v1.GraphAuthoringService/UnmapObservationPoint"
 	// GraphAuthoringServiceAddQrLocationProcedure is the procedure name of the GraphAuthoringService's
 	// AddQrLocation RPC.
 	GraphAuthoringServiceAddQrLocationProcedure = "/tolo.graph.v1.GraphAuthoringService/AddQrLocation"
@@ -87,6 +90,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_tolo_graph_v1_graph_proto.Services().ByName("GraphAuthoringService").Methods().ByName("MapObservationPoint"),
 			Procedure:  GraphAuthoringServiceMapObservationPointProcedure,
+		}
+	})
+	graphAuthoringServiceUnmapObservationPointSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_tolo_graph_v1_graph_proto.Services().ByName("GraphAuthoringService").Methods().ByName("UnmapObservationPoint"),
+			Procedure:  GraphAuthoringServiceUnmapObservationPointProcedure,
 		}
 	})
 	graphAuthoringServiceAddQrLocationSpec = sync.OnceValue(func() connect.Spec {
@@ -144,6 +154,7 @@ var (
 type GraphAuthoringServiceClient interface {
 	SaveGraph(context.Context, *v1.SaveGraphRequest) (*v1.GraphMeta, error)
 	MapObservationPoint(context.Context, *v1.MapObservationPointRequest) (*v1.MapObservationPointResponse, error)
+	UnmapObservationPoint(context.Context, *v1.UnmapObservationPointRequest) (*v1.UnmapObservationPointResponse, error)
 	AddQrLocation(context.Context, *v1.AddQrLocationRequest) (*v1.AddQrLocationResponse, error)
 	UpdateQrLocation(context.Context, *v1.UpdateQrLocationRequest) (*v1.UpdateQrLocationResponse, error)
 	RemoveQrLocation(context.Context, *v1.RemoveQrLocationRequest) (*v1.RemoveQrLocationResponse, error)
@@ -164,6 +175,7 @@ func NewGraphAuthoringServiceClient(client *connect.Client) GraphAuthoringServic
 type GraphAuthoringServiceHandler interface {
 	SaveGraph(context.Context, *v1.SaveGraphRequest) (*v1.GraphMeta, error)
 	MapObservationPoint(context.Context, *v1.MapObservationPointRequest) (*v1.MapObservationPointResponse, error)
+	UnmapObservationPoint(context.Context, *v1.UnmapObservationPointRequest) (*v1.UnmapObservationPointResponse, error)
 	AddQrLocation(context.Context, *v1.AddQrLocationRequest) (*v1.AddQrLocationResponse, error)
 	UpdateQrLocation(context.Context, *v1.UpdateQrLocationRequest) (*v1.UpdateQrLocationResponse, error)
 	RemoveQrLocation(context.Context, *v1.RemoveQrLocationRequest) (*v1.RemoveQrLocationResponse, error)
@@ -180,6 +192,7 @@ func RegisterGraphAuthoringServiceHandler(server *connect.Server, svc GraphAutho
 	server.Register(
 		connect.Method{Spec: graphAuthoringServiceSaveGraphSpec(), Handler: adapter.saveGraph},
 		connect.Method{Spec: graphAuthoringServiceMapObservationPointSpec(), Handler: adapter.mapObservationPoint},
+		connect.Method{Spec: graphAuthoringServiceUnmapObservationPointSpec(), Handler: adapter.unmapObservationPoint},
 		connect.Method{Spec: graphAuthoringServiceAddQrLocationSpec(), Handler: adapter.addQrLocation},
 		connect.Method{Spec: graphAuthoringServiceUpdateQrLocationSpec(), Handler: adapter.updateQrLocation},
 		connect.Method{Spec: graphAuthoringServiceRemoveQrLocationSpec(), Handler: adapter.removeQrLocation},
@@ -199,6 +212,10 @@ func (UnimplementedGraphAuthoringServiceHandler) SaveGraph(context.Context, *v1.
 
 func (UnimplementedGraphAuthoringServiceHandler) MapObservationPoint(context.Context, *v1.MapObservationPointRequest) (*v1.MapObservationPointResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tolo.graph.v1.GraphAuthoringService.MapObservationPoint is not implemented")
+}
+
+func (UnimplementedGraphAuthoringServiceHandler) UnmapObservationPoint(context.Context, *v1.UnmapObservationPointRequest) (*v1.UnmapObservationPointResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tolo.graph.v1.GraphAuthoringService.UnmapObservationPoint is not implemented")
 }
 
 func (UnimplementedGraphAuthoringServiceHandler) AddQrLocation(context.Context, *v1.AddQrLocationRequest) (*v1.AddQrLocationResponse, error) {
@@ -244,6 +261,14 @@ func (c *graphAuthoringServiceClient) SaveGraph(ctx context.Context, req *v1.Sav
 func (c *graphAuthoringServiceClient) MapObservationPoint(ctx context.Context, req *v1.MapObservationPointRequest) (*v1.MapObservationPointResponse, error) {
 	var res v1.MapObservationPointResponse
 	if err := c.client.CallUnary(ctx, graphAuthoringServiceMapObservationPointSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *graphAuthoringServiceClient) UnmapObservationPoint(ctx context.Context, req *v1.UnmapObservationPointRequest) (*v1.UnmapObservationPointResponse, error) {
+	var res v1.UnmapObservationPointResponse
+	if err := c.client.CallUnary(ctx, graphAuthoringServiceUnmapObservationPointSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -325,6 +350,18 @@ func (h graphAuthoringServiceHandler) mapObservationPoint(ctx context.Context, _
 		return err
 	}
 	res, err := h.svc.MapObservationPoint(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h graphAuthoringServiceHandler) unmapObservationPoint(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UnmapObservationPointRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UnmapObservationPoint(ctx, &req)
 	if err != nil {
 		return err
 	}
