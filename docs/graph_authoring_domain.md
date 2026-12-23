@@ -34,6 +34,7 @@
 | グラフ作成された | GraphCreated | 初回の一括保存でイベントにグラフを新設 |
 | グラフ保存された | GraphSaved | グラフ文書の一括保存 |
 | 観測点がグラフに紐づけられた | ObservationPointMappedToGraph | 観測点をグラフ要素に対応づけ |
+| 観測点のグラフ紐づけが解除された | ObservationPointUnmappedFromGraph | 観測点とグラフ要素の対応づけを解除 |
 | QR設置箇所が変更された | QrLocationChanged | 設置箇所の追加・編集・削除 |
 | 案内マップレイアウトが保存された | GuideMapLayoutSaved | 案内マップエディタからの保存 |
 | グラフ版公開された | GraphRevisionPublished | 下流が消費可能な版に |

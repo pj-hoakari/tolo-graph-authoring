@@ -28,6 +28,7 @@ package: `tolo.graph.v1`
 |---|---|---|---|
 | SaveGraph | グラフ文書を一括登録する。初回の登録がイベントへのグラフの新設（グラフはイベント単位）。保存は下書き（カーネルとラベル）とレイアウトを上書きし、公開までは下流に影響しない | `event_access` + events.manage | GraphCreated（初回）／GraphSaved |
 | MapObservationPoint | 観測点をグラフ要素（ポイント／ルート）に対応づける。本コンテキストが紐づけを所有。同一グラフ要素へカメラ方式と QR 方式を併存させない（QR 設置箇所が参照する要素への紐づけは `failed_precondition`）。紐づけは下書きの配置（観測点紐づけ・QR 設置箇所）を書き換え、公開までは下流に影響しない。応答は紐づけと更新後の `GraphMeta` を返す | 同上 | ObservationPointMappedToGraph |
+| UnmapObservationPoint | 観測点のグラフ紐づけを解除する。下書きの配置から紐づけを削除し、公開までは下流に影響しない。紐づけのない観測点を指定したときは `not_found`。応答は更新後の `GraphMeta` を返す | 同上 | ObservationPointUnmappedFromGraph |
 | AddQrLocation／UpdateQrLocation／RemoveQrLocation | QR 設置箇所（名称・種類・グラフ要素参照）の追加・編集・削除。掲示計画は会場設計の一部として本コンテキストが所有（URL の発行は Guest Service）。カメラ方式の観測点が紐づく要素への追加・付け替えは `failed_precondition`。下書きの配置を書き換え、公開までは下流に影響しない。応答は更新後の `GraphMeta` を含む | 同上 | QrLocationChanged |
 | SaveGuideMapLayout | 案内マップエディタで作った案内マップレイアウトを保存する。下書きの案内マップレイアウトを上書きし、公開までは下流に影響しない。部品が参照するポイント・ルート・グループが保存済みのグラフ文書にないときは `failed_precondition`。応答は更新後の `GraphMeta`（ADR-0110） | `event_access` + events.manage | GuideMapLayoutSaved |
 | GetGraph | 保存済みのグラフ文書と、下書きの観測点紐づけ・QR 設置箇所・案内マップレイアウト、版情報を返す。管理 UI の表示とエディタへの復元用。アーカイブ中のイベントでも読める。グラフを保存していないイベントは `not_found` | `event_access` + events.read | （参照のみ） |
@@ -230,6 +231,7 @@ import "tolo/kernel/v1/kernel.proto";
 service GraphAuthoringService {
   rpc SaveGraph(SaveGraphRequest) returns (GraphMeta);
   rpc MapObservationPoint(MapObservationPointRequest) returns (MapObservationPointResponse);
+  rpc UnmapObservationPoint(UnmapObservationPointRequest) returns (UnmapObservationPointResponse);
   rpc AddQrLocation(AddQrLocationRequest) returns (AddQrLocationResponse);
   rpc UpdateQrLocation(UpdateQrLocationRequest) returns (UpdateQrLocationResponse);
   rpc RemoveQrLocation(RemoveQrLocationRequest) returns (RemoveQrLocationResponse);
@@ -400,6 +402,13 @@ message MapObservationPointRequest {
 message MapObservationPointResponse {
   ObservationPointMapping mapping = 1;
   GraphMeta meta = 2;  // 紐づけ後の下書きの版を含む
+}
+message UnmapObservationPointRequest {
+  string event_id = 1;
+  string observation_point_id = 2;
+}
+message UnmapObservationPointResponse {
+  GraphMeta meta = 1;  // 解除後の下書きの版を含む
 }
 
 // QR 設置箇所: 掲示計画（会場設計の一部）として本コンテキストが所有。URL の発行は Guest Service

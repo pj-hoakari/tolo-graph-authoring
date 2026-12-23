@@ -11,6 +11,7 @@
 | GraphCreated | GraphAuthoringService.SaveGraph（初回の一括登録） |
 | GraphSaved | GraphAuthoringService.SaveGraph |
 | ObservationPointMappedToGraph | GraphAuthoringService.MapObservationPoint |
+| ObservationPointUnmappedFromGraph | GraphAuthoringService.UnmapObservationPoint |
 | QrLocationChanged | GraphAuthoringService.AddQrLocation／UpdateQrLocation／RemoveQrLocation |
 | GuideMapLayoutSaved | GraphAuthoringService.SaveGuideMapLayout |
 | GraphRevisionPublished | GraphAuthoringService.PublishRevision |
