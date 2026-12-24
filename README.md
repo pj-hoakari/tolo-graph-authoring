@@ -124,7 +124,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"event_id":"fedcba9876543210","document":{}}'
 ```
 
-- 入力の JSON は `audience`（既定 `tolo-graph-authoring`）、`token_use`、`tenant_id`、`event_id`、`scope`、`ttl`（Go の duration 形式、既定 `10m`）を取る
+- 入力の JSON は `audience`（既定 `tolo-graph-authoring`）、`token_use`、`tenant_id`、`event_id`、`subject`、`scope`、`ttl`（Go の duration 形式、既定 `10m`）を取る
 - `token_use` は `tenant_access`、`event_access`、`registration`、`service` を取る。必要な `token_use` と scope は proto の `token_uses` と `required_scopes` で宣言されている
 - `iss` は `service-gateway` に固定される
 - 応答は `token` / `claims` / `jwks` を持つ JSON である
